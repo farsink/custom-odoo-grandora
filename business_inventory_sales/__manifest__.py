@@ -1,6 +1,6 @@
 {
     "name": "Business Inventory/Sales Starter",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "summary": "Starter customizations for Inventory and Sales development.",
     "category": "Inventory/Sales",
     "author": "Local Development",

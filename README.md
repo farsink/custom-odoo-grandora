@@ -15,7 +15,7 @@ Custom business modules for the local Odoo 18 Community development setup.
 | [`grandora_partner_statement`](grandora_partner_statement/README.md) | 18.0.1.0.1 | Payment memo descriptions in statements |
 | [`grandora_partner_type`](grandora_partner_type/README.md) | 18.0.1.0.0 | Explicit customer/vendor flags, header toggles, and Contacts filters |
 | [`custom_admin_home`](custom_admin_home/README.md) | 18.0.1.0.0 | Admin home access check |
-| [`business_inventory_sales`](business_inventory_sales/README.md) | 18.0.1.0.0 | Inventory/Sales starter fields |
+| [`business_inventory_sales`](business_inventory_sales/README.md) | 18.0.1.0.1 | Automatic delivery validation before invoice creation |
 
 See root `AGENTS.md` → "Custom Addon Reference Docs" for dependency and field-reuse rules.
 
