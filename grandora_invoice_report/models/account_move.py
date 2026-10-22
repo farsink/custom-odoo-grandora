@@ -49,13 +49,16 @@ class AccountMove(models.Model):
         return _GRANDORA_LEADING_PRODUCT_CODE_RE.sub("", description)
 
     def action_print_pdf(self):
-        """Show the customer invoice form inside the Odoo client."""
+        """Open the inkjet report in a browser tab that invokes Print."""
         self.ensure_one()
         if self.move_type in ("out_invoice", "out_refund", "out_receipt"):
             return {
-                "type": "ir.actions.client",
-                "tag": "grandora_invoice_report.invoice_preview",
-                "name": _("Invoice Preview"),
-                "params": {"invoice_id": self.id},
+                "type": "ir.actions.act_url",
+                "url": (
+                    "/report/html/"
+                    "grandora_invoice_report.report_invoice_inkjet_print/"
+                    f"{self.id}"
+                ),
+                "target": "new",
             }
         return super().action_print_pdf()

@@ -17,6 +17,12 @@ class SaleOrder(models.Model):
             open_pickings = order.picking_ids.filtered(
                 lambda p: p.state not in ("done", "cancel")
                 and p.picking_type_code == "outgoing"
+                and any(
+                    move.state not in ("done", "cancel")
+                    and move.product_id.is_storable
+                    and move.product_uom_qty > 0
+                    for move in p.move_ids
+                )
             )
             if not open_pickings:
                 continue

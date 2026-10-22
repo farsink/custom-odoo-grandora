@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="grandora_business_dashboard.BusinessOverview">
+        <main class="o_grandora_business_dashboard h-100 overflow-auto" aria-labelledby="business-overview-title">
+            <div class="o_grandora_business_dashboard__content">
+                <header class="o_grandora_business_dashboard__header">
+                    <div>
+                        <p class="o_grandora_business_dashboard__eyebrow">Dashboard</p>
+                        <h1 id="business-overview-title">Business Overview</h1>
+                        <p class="o_grandora_business_dashboard__lede">
+                            <t t-if="data">
+                                Sales for <strong t-esc="data.period.label"/> · <span t-esc="data.company.name"/>
+                            </t>
+                            <t t-else="">Executive sales and inventory overview</t>
+                        </p>
+                    </div>
+                    <div class="o_grandora_business_dashboard__periods" role="group" aria-label="Sales period">
+                        <button t-foreach="periods" t-as="period" t-key="period.key"
+                                type="button"
+                                class="o_grandora_business_dashboard__period"
+                                t-att-class="{'is-active': state.periodKey === period.key}"
+                                t-att-aria-pressed="state.periodKey === period.key ? 'true' : 'false'"
+                                t-att-disabled="state.isLoading"
+                                t-on-click="() => this.setPeriod(period.key)">
+                            <t t-esc="period.label"/>
+                        </button>
+                    </div>
+                </header>
+
+                <p class="visually-hidden" role="status" aria-live="polite" t-esc="state.status"/>
+
+                <section t-if="state.error" class="alert alert-danger" role="alert">
+                    <p class="mb-2" t-esc="state.error"/>
+                    <button type="button" class="btn btn-outline-danger" t-on-click="refresh">Try again</button>
+                </section>
+
+                <t t-elif="state.isLoading">
+                    <section class="o_grandora_business_dashboard__loading" aria-hidden="true">
+                        <div t-foreach="[1, 2, 3, 4, 5, 6]" t-as="index" t-key="index" class="o_grandora_business_dashboard__skeleton"/>
+                    </section>
+                </t>
+
+                <t t-elif="data">
+                    <section aria-labelledby="sales-heading">
+                        <div class="o_grandora_business_dashboard__section-heading">
+                            <div>
+                                <p class="o_grandora_business_dashboard__eyebrow">Selected period</p>
+                                <h2 id="sales-heading">Sales for <t t-esc="data.period.label"/></h2>
+                            </div>
+                        </div>
+                        <div class="o_grandora_business_dashboard__kpis">
+                            <button type="button" class="o_grandora_business_dashboard__kpi"
+                                    t-att-disabled="!canOpenInvoices" t-on-click="openSales">
+                                <span>Sales total</span>
+                                <strong t-esc="formatMoney(sales.sales_total)"/>
+                                <small t-if="canOpenInvoices">View posted invoices</small>
+                                <small t-else="">Invoice details unavailable</small>
+                            </button>
+                            <button type="button" class="o_grandora_business_dashboard__kpi"
+                                    t-att-disabled="!canOpenInvoices" t-on-click="openSales">
+                                <span>Invoice count</span>
+                                <strong t-esc="formatNumber(sales.invoice_count)"/>
+                                <small t-if="canOpenInvoices">View posted invoices</small>
+                                <small t-else="">Invoice details unavailable</small>
+                            </button>
+                            <button type="button" class="o_grandora_business_dashboard__kpi"
+                                    t-att-disabled="!canOpenInvoices" t-on-click="openSales">
+                                <span>Average invoice value</span>
+                                <strong t-esc="formatMoney(sales.average_invoice_value)"/>
+                                <small t-if="canOpenInvoices">View posted invoices</small>
+                                <small t-else="">Invoice details unavailable</small>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section aria-labelledby="inventory-heading">
+                        <div class="o_grandora_business_dashboard__section-heading">
+                            <div>
+                                <p class="o_grandora_business_dashboard__eyebrow">Current snapshot</p>
+                                <h2 id="inventory-heading">Current inventory health</h2>
+                            </div>
+                            <p>Inventory measures are current and do not change with the sales period.</p>
+                        </div>
+                        <div class="o_grandora_business_dashboard__kpis">
+                            <button type="button" class="o_grandora_business_dashboard__kpi"
+                                    t-att-disabled="!canOpenInventory" t-on-click="() => this.openInventory('on_hand')">
+                                <span>Inventory value</span>
+                                <strong t-esc="formatMoney(inventory.inventory_value)"/>
+                                <small t-if="canOpenInventory">View batch details</small>
+                                <small t-else="">Batch details unavailable</small>
+                            </button>
+                            <button type="button" class="o_grandora_business_dashboard__kpi o_grandora_business_dashboard__kpi--warning"
+                                    t-att-disabled="!canOpenInventory" t-on-click="() => this.openInventory('low_stock')">
+                                <span>Low-stock items</span>
+                                <strong t-esc="formatNumber(inventory.low_stock_count)"/>
+                                <small t-if="canOpenInventory">View affected batches and locations</small>
+                                <small t-else="">Batch details unavailable</small>
+                            </button>
+                            <button type="button" class="o_grandora_business_dashboard__kpi o_grandora_business_dashboard__kpi--warning"
+                                    t-att-disabled="!canOpenInventory" t-on-click="() => this.openInventory('expiring')">
+                                <span>Expiring batches</span>
+                                <strong t-esc="formatNumber(inventory.expiring_count)"/>
+                                <small>Within 30 days</small>
+                            </button>
+                        </div>
+                    </section>
+
+                    <section class="o_grandora_business_dashboard__charts" aria-label="Dashboard charts">
+                        <article class="o_grandora_business_dashboard__chart-card">
+                            <h2>Invoice sales trend</h2>
+                            <p class="visually-hidden" t-esc="salesTrendSummary"/>
+                            <div class="o_grandora_business_dashboard__chart-wrap">
+                                <canvas t-ref="salesCanvas" aria-hidden="true"/>
+                            </div>
+                            <p t-if="!sales.invoice_count" class="o_grandora_business_dashboard__empty">No posted customer invoices in this period.</p>
+                        </article>
+                        <article class="o_grandora_business_dashboard__chart-card">
+                            <h2>Inventory alerts</h2>
+                            <p class="visually-hidden" t-esc="inventoryAlertSummary"/>
+                            <div class="o_grandora_business_dashboard__chart-wrap">
+                                <canvas t-ref="alertsCanvas" aria-hidden="true"/>
+                            </div>
+                            <dl class="o_grandora_business_dashboard__alert-summary">
+                                <div><dt>Low-stock items</dt><dd t-esc="formatNumber(inventory.low_stock_count)"/></div>
+                                <div><dt>Expiring batches</dt><dd t-esc="formatNumber(inventory.expiring_count)"/></div>
+                                <div><dt>Expired batches</dt><dd t-esc="formatNumber(inventory.expired_count)"/></div>
+                            </dl>
+                        </article>
+                    </section>
+                </t>
+            </div>
+        </main>
+    </t>
+</templates>

@@ -77,8 +77,10 @@ class ProductTemplate(models.Model):
         # Service/non-storable products get 'none' via stock._compute_tracking.
         product_type = values.get("type", "consu")
         if product_type == "consu":
-            if "is_storable" in fields_list:
-                values.setdefault("is_storable", True)
+            if "is_storable" in fields_list and "default_is_storable" not in self.env.context:
+                # Base product defaults explicitly return is_storable=False,
+                # so setdefault() cannot enable stock tracking. Override it.
+                values["is_storable"] = True
             if (
                 "tracking" in fields_list
                 and "default_tracking" not in self.env.context

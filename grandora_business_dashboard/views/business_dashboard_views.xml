@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_grandora_business_dashboard" model="ir.actions.client">
+        <field name="name">Business Overview</field>
+        <field name="tag">grandora_business_dashboard.business_overview</field>
+        <field name="path">business-overview</field>
+    </record>
+
+    <!-- Keep spreadsheet_dashboard_menu_dashboard on Odoo's native dashboard action. -->
+    <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu">
+        <field name="action" ref="action_grandora_business_dashboard"/>
+    </record>
+</odoo>

@@ -1,6 +1,6 @@
 {
     "name": "Grandora Invoice Report",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.3",
     "summary": "Grandora commercial invoice layout and sales invoice metadata.",
     "category": "Accounting/Accounting",
     "author": "Local Development",
@@ -12,13 +12,6 @@
         "report/invoice_report.xml",
         "report/grandora_sales_invoice.xml",
     ],
-    "assets": {
-        "web.assets_backend": [
-            "grandora_invoice_report/static/src/invoice_preview/invoice_preview.js",
-            "grandora_invoice_report/static/src/invoice_preview/invoice_preview.xml",
-            "grandora_invoice_report/static/src/invoice_preview/invoice_preview.scss",
-        ],
-    },
     "application": False,
     "installable": True,
 }

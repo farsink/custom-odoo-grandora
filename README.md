@@ -8,14 +8,27 @@ Custom business modules for the local Odoo 18 Community development setup.
 
 | Addon | Version | Latest functional change |
 |---|---|---|
-| [`grandora_inventory_product_features`](grandora_inventory_product_features/README.md) | 18.0.1.0.0 | Product list defaults |
+| [`grandora_inventory_product_features`](grandora_inventory_product_features/README.md) | 18.0.1.0.1 | New goods default to stock-tracked with lot tracking |
 | [`sale_lot_margin`](sale_lot_margin/README.md) | 18.0.1.0.0 | Percentage landing-cost entry |
 | [`grandora_onhand_batch_dashboard`](grandora_onhand_batch_dashboard/README.md) | 18.0.1.0.0 | Batch dashboard improvements |
-| [`grandora_invoice_report`](grandora_invoice_report/README.md) | 18.0.1.0.1 | In-Odoo inkjet invoice preview |
+| [`grandora_business_dashboard`](grandora_business_dashboard/README.md) | 18.0.1.0.0 | Executive sales and inventory overview with period pills |
+| [`grandora_invoice_report`](grandora_invoice_report/README.md) | 18.0.1.0.3 | New-tab invoice report with automatic browser print dialog |
 | [`grandora_partner_statement`](grandora_partner_statement/README.md) | 18.0.1.0.1 | Payment memo descriptions in statements |
 | [`grandora_partner_type`](grandora_partner_type/README.md) | 18.0.1.0.0 | Explicit customer/vendor flags, header toggles, and Contacts filters |
+| [`grandora_purchase_simple`](grandora_purchase_simple/README.md) | 18.0.1.0.1 | Lot-preserving return-on-cancel and confirmed status workflow |
+| [`grandora_sale_simple`](grandora_sale_simple/README.md) | 18.0.1.0.0 | Simplified sales order and regular invoice workflow |
 | [`custom_admin_home`](custom_admin_home/README.md) | 18.0.1.0.0 | Admin home access check |
-| [`business_inventory_sales`](business_inventory_sales/README.md) | 18.0.1.0.1 | Automatic delivery validation before invoice creation |
+| [`business_inventory_sales`](business_inventory_sales/README.md) | 18.0.1.0.2 | Skip empty delivery shells when invoicing services |
+
+## Dependency map
+
+```text
+grandora_inventory_product_features
+  └── grandora_onhand_batch_dashboard
+        └── grandora_business_dashboard
+```
+
+`grandora_business_dashboard` also depends on Odoo `account`, `web`, and `spreadsheet_dashboard` to provide its invoice KPIs, backend client action, and Dashboards-app entry point.
 
 See root `AGENTS.md` → "Custom Addon Reference Docs" for dependency and field-reuse rules.
 

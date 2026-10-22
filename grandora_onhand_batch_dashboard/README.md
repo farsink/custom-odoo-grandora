@@ -18,6 +18,7 @@ Cost fields are group-restricted (`_COST_GROUPS`) — keep that protection when 
 ## Cross-addon links
 - Depends on `grandora_inventory_product_features`: the SQL in `init()` reads `product.template` columns `brand_id`, `item_group_id`, `total_cost` directly. Any schema change there requires updating this SQL and re-upgrading both modules.
 - `supplier_batch` mirrors `grandora.receipt.batch.line.supplier_lot` / `stock.lot.supplier_lot`.
+- `grandora_business_dashboard` is a downstream consumer: it aggregates this view’s current `batch_value`, `is_low_stock`, `expiry_date`, `quantity`, `product_id`, `lot_id`, and `company_id` fields. Keep these semantics stable or update the dashboard and its tests together.
 
 ## Depends on
 `stock`, `stock_account`, `account`, `sale_management`, `product_expiry`, `grandora_inventory_product_features`.

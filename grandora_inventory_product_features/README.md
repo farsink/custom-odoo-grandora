@@ -41,7 +41,7 @@ Product references (auto SKU), brand/item-group classification, base/landing cos
 - **Product list defaults**: Base Cost and Grandora Total Cost are shown; duplicate Odoo standard cost and landing-cost columns are hidden.
 - **Auto product SKU**: `create()` assigns next reference from sequence code `grandora.product.reference` when `default_code` is empty.
 - **Cost sync**: `total_cost` ↔ Odoo `standard_price` kept in sync via `_grandora_sync_standard_price_from_total()`; guard context keys `grandora_skip_total_cost_sync` / `grandora_skip_lot_sequence_sync` must be preserved.
-- **Lot tracking defaults**: new storable products default to `tracking = "lot"` (configurable via `default_new_storable_products_to_lots` system parameter).
+- **Lot tracking defaults**: new storable products default to `tracking = "lot"` and stock-tracked (`is_storable = True`) (configurable via `default_new_storable_products_to_lots` system parameter; an explicit `default_is_storable` context value is still respected).
 - **Lot sequences**: builds on OCA `product_lot_sequence`; per-product prefix `BTCH-{ACRONYM}-` with ID disambiguation on acronym clash.
 - **Receipt batches**: validating a picking creates `stock.lot` records from batch lines.
 

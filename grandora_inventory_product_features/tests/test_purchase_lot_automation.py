@@ -87,6 +87,18 @@ class TestPurchaseLotAutomation(TransactionCase):
         )
         self.assertEqual(values["tracking"], "lot")
 
+    def test_product_form_defaults_storable_goods_to_tracked_inventory(self):
+        values = self.env["product.template"].default_get(
+            ["type", "is_storable", "tracking"]
+        )
+        self.assertTrue(values["is_storable"])
+
+    def test_explicit_default_is_storable_context_is_respected(self):
+        values = self.env["product.template"].with_context(
+            default_is_storable=False
+        ).default_get(["type", "is_storable"])
+        self.assertFalse(values["is_storable"])
+
     def test_product_form_keeps_explicit_tracking_context(self):
         values = self.env["product.template"].with_context(
             default_tracking="serial"

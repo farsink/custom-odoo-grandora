@@ -401,6 +401,13 @@
                 }
                 @media print { .grandora-inkjet-toolbar { display: none !important; } }
             </style>
+            <script type="text/javascript">
+                window.addEventListener('load', function () {
+                    window.setTimeout(function () {
+                        window.print();
+                    }, 250);
+                });
+            </script>
             <div class="grandora-inkjet-toolbar">
                 <button type="button" onclick="window.print();">Print</button>
                 <button type="button" class="secondary" onclick="window.parent === window ? window.close() : window.parent.postMessage('grandora_invoice_report.close_preview', window.location.origin);">Close</button>

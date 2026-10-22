@@ -10,7 +10,7 @@ Starter/sandbox module for testing the Inventory/Sales customization workflow. N
 | `sale.order` | Inherit | `models/sale_order.py` |
 
 ## Workflow rules
-- **Deliver before invoice**: creating an invoice on a sale order with open outgoing deliveries automatically checks stock availability and validates the deliveries first. If any storable product is not fully reserved, invoice creation is blocked with an informative `UserError`. Down payments and non-stock orders bypass the gate.
+- **Deliver before invoice**: creating an invoice on a sale order with open outgoing deliveries automatically checks stock availability and validates the deliveries first. If any storable product is not fully reserved, invoice creation is blocked with an informative `UserError`. Down payments, services, and empty delivery shells bypass the gate.
 
 ## Fields added
 ### On `business.inventory.sales.note`
