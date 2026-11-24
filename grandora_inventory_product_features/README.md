@@ -38,6 +38,7 @@ Product references (auto SKU), brand/item-group classification, base/landing cos
 
 ## Key behaviors
 - **Inventory landing page**: the Inventory app opens the storable Product Templates list by default; the standard Overview menu remains available.
+- **Product pages and creation popups**: the shared template/variant form exposes Brand and Item Group (optional) and the existing Grandora cost fields in General Information. Invoicing Policy and the product explanation are in Sales. Stock tracking, lot sequences, and lot valuation are in Inventory; their existing defaults, permissions, and conditional visibility are preserved. Customer tax labels/containers (including tax summaries) and vendor tax fields are hidden; tax records, defaults, and calculations are unchanged.
 - **Product list defaults**: Base Cost and Grandora Total Cost are shown; duplicate Odoo standard cost and landing-cost columns are hidden.
 - **Auto product SKU**: `create()` assigns next reference from sequence code `grandora.product.reference` when `default_code` is empty.
 - **Cost sync**: `total_cost` ↔ Odoo `standard_price` kept in sync via `_grandora_sync_standard_price_from_total()`; guard context keys `grandora_skip_total_cost_sync` / `grandora_skip_lot_sequence_sync` must be preserved.
@@ -46,10 +47,15 @@ Product references (auto SKU), brand/item-group classification, base/landing cos
 - **Receipt batches**: validating a picking creates `stock.lot` records from batch lines.
 
 ## Depends on
-`stock`, `purchase_stock`, `product_expiry`, `product_lot_sequence` (vendored OCA).
+`stock`, `purchase_stock`, `sale`, `stock_account`, `product_expiry`, `product_lot_sequence` (vendored OCA). The explicit `sale` and `stock_account` dependencies supply the invoicing and lot-valuation fields moved by the shared form.
 
 ## Downstream dependents
 - `grandora_onhand_batch_dashboard` (reads brand, item group, total_cost in its SQL view)
 - `sale_lot_margin` (reads `landing_cost_actual`, `total_cost`)
+
+## Verification
+- `tests/test_product_forms.py` checks both merged forms, classification/cost entry, lot defaults, automatic template references/lot sequences, hidden tax controls, and service form defaults/Inventory-tab visibility.
+- Known pre-existing limitations (not changed in this layout release): variant-form creation can leave the reference blank, and template service creation/type switching can retain goods/lot defaults. Service persistence needs a separate business-logic fix; this release checks service form rendering, not that pre-existing save behavior.
+- This layout-only release adds no fields and changes no shared schema or cost/lot business logic; downstream dashboards and margin computations continue to consume the same fields.
 
 ⚠️ Changing any field above requires `-u` on all three modules and doc updates in their READMEs.

@@ -9,15 +9,58 @@
                 <attribute name="placeholder">Auto-generated if blank</attribute>
             </xpath>
 
-            <xpath expr="//field[@name='barcode']" position="after">
+        </field>
+    </record>
+
+    <!-- Extend the common form so template pages and variant popups stay aligned. -->
+    <record id="product_common_form_inventory_features" model="ir.ui.view">
+        <field name="name">product.common.form.inventory.features</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='type']" position="after">
                 <field name="brand_id" options="{'no_create_edit': False}"/>
                 <field name="item_group_id" options="{'no_create_edit': False}"/>
+            </xpath>
+
+            <xpath expr="//page[@name='sales']/group[1]" position="before">
+                <group name="grandora_invoicing" string="Invoicing"/>
+            </xpath>
+            <xpath expr="//group[@name='grandora_invoicing']" position="inside">
+                <xpath expr="//field[@name='invoice_policy']" position="move"/>
+                <xpath expr="//field[@name='product_tooltip']" position="move"/>
+            </xpath>
+            <xpath expr="//page[@name='inventory']/group[@name='inventory']" position="before">
+                <group name="grandora_inventory_configuration">
+                    <group name="grandora_tracking" string="Tracking"/>
+                    <group name="grandora_lot_sequence" string="Lot Sequence" groups="stock.group_production_lot" invisible="not is_storable or tracking not in ['lot', 'serial']"/>
+                    <group name="grandora_valuation" string="Valuation" groups="stock.group_production_lot" invisible="not is_storable or tracking == 'none'"/>
+                </group>
+            </xpath>
+
+            <xpath expr="//group[@name='grandora_tracking']" position="inside">
+                <xpath expr="//label[@for='is_storable']" position="move"/>
+                <xpath expr="//div[field[@name='is_storable']]" position="move"/>
+            </xpath>
+            <xpath expr="//group[@name='grandora_lot_sequence']" position="inside">
+                <xpath expr="//field[@name='display_lot_sequence_fields']" position="move"/>
+                <xpath expr="//field[@name='lot_sequence_prefix']" position="move"/>
+                <xpath expr="//field[@name='lot_sequence_padding']" position="move"/>
+                <xpath expr="//field[@name='lot_sequence_number_next']" position="move"/>
+                <xpath expr="//field[@name='lot_sequence_id']" position="move"/>
+            </xpath>
+            <xpath expr="//group[@name='grandora_valuation']" position="inside">
+                <xpath expr="//field[@name='lot_valuated']" position="move"/>
             </xpath>
 
             <xpath expr="//label[@for='standard_price']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
-            <xpath expr="//field[@name='taxes_id']" position="attributes">
+            <xpath expr="//label[@for='taxes_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='taxes_div']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//field[@name='supplier_taxes_id']" position="attributes">
