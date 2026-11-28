@@ -13,9 +13,9 @@ Custom business modules for the local Odoo 18 Community development setup.
 | [`grandora_onhand_batch_dashboard`](grandora_onhand_batch_dashboard/README.md) | 18.0.1.0.0 | Batch dashboard improvements |
 | [`grandora_business_dashboard`](grandora_business_dashboard/README.md) | 18.0.1.0.0 | Executive sales and inventory overview with period pills |
 | [`grandora_invoice_report`](grandora_invoice_report/README.md) | 18.0.1.0.3 | New-tab invoice report with automatic browser print dialog |
-| [`grandora_partner_statement`](grandora_partner_statement/README.md) | 18.0.1.0.1 | Payment memo descriptions in statements |
+| [`grandora_partner_statement`](grandora_partner_statement/README.md) | 18.0.1.0.2 | Vendor Bills Print statements with native PDF preview and payable-ledger exports |
 | [`grandora_partner_type`](grandora_partner_type/README.md) | 18.0.1.0.0 | Explicit customer/vendor flags, header toggles, and Contacts filters |
-| [`grandora_purchase_simple`](grandora_purchase_simple/README.md) | 18.0.1.0.1 | Lot-preserving return-on-cancel and confirmed status workflow |
+| [`grandora_purchase_simple`](grandora_purchase_simple/README.md) | 18.0.1.0.2 | Payment-aware purchase-list status and grouped unpaid vendor bills |
 | [`grandora_sale_simple`](grandora_sale_simple/README.md) | 18.0.1.0.1 | Available stock on sales lines; hide New on customer invoice screens |
 | [`custom_admin_home`](custom_admin_home/README.md) | 18.0.1.0.0 | Admin home access check |
 | [`business_inventory_sales`](business_inventory_sales/README.md) | 18.0.1.0.2 | Skip empty delivery shells when invoicing services |
@@ -26,6 +26,9 @@ Custom business modules for the local Odoo 18 Community development setup.
 grandora_inventory_product_features
   └── grandora_onhand_batch_dashboard
         └── grandora_business_dashboard
+partner_statement
+  └── grandora_partner_statement
+        └── grandora_purchase_simple
 ```
 
 `grandora_business_dashboard` also depends on Odoo `account`, `web`, and `spreadsheet_dashboard` to provide its invoice KPIs, backend client action, and Dashboards-app entry point.

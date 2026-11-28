@@ -2,7 +2,9 @@ from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
+from odoo.tests import Form
 from odoo.tests.common import TransactionCase, tagged
+from odoo.tools.safe_eval import safe_eval
 
 
 @tagged("post_install", "-at_install")
@@ -175,6 +177,110 @@ class TestGrandoraSimplePurchase(TransactionCase):
         self.assertTrue(returned_move)
         self.assertEqual(returned_move.move_line_ids.lot_id, received_lot)
         self.assertEqual(returned_move.quantity, receipt.move_ids.quantity)
+
+    def _create_bill(self, order, post=False, quantity=False):
+        order.action_create_invoice()
+        bill = order.invoice_ids.filtered(lambda move: move.state == "draft")
+        bill.ensure_one()
+        bill.invoice_date = fields.Date.context_today(self.env.user)
+        if quantity:
+            bill.invoice_line_ids.quantity = quantity
+        if post:
+            bill.action_post()
+        return bill
+
+    def _pay_bill(self, bill, amount):
+        form = Form(self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=bill.ids,
+        ))
+        form.amount = amount
+        form.save().action_create_payments()
+
+    def test_list_status_tracks_bill_posting_and_actual_partial_payments(self):
+        order = self._create_purchase_order(self._create_product("Status Product"))
+        self.assertEqual(order.grandora_list_status, "confirmed")
+        order.action_grandora_receive_products()
+        bill = self._create_bill(order)
+        self.assertEqual(order.grandora_list_status, "bill_draft")
+        bill.action_post()
+        self.assertEqual(order.grandora_list_status, "pending")
+        self._pay_bill(bill, 10)
+        self.assertEqual(order.grandora_list_status, "partial")
+        self._pay_bill(bill, bill.amount_residual)
+        self.assertIn(bill.payment_state, ("paid", "in_payment"))
+        self.assertEqual(order.grandora_list_status, bill.payment_state)
+        self.assertEqual(order.state, "purchase")
+
+    def test_partially_billed_order_cannot_be_paid_and_all_bills_are_considered(self):
+        order = self._create_purchase_order(self._create_product("Partial Billing Product"))
+        order.action_grandora_receive_products()
+        first = self._create_bill(order, post=True, quantity=2)
+        self._pay_bill(first, first.amount_residual)
+        self.assertEqual(order.grandora_list_status, "partially_billed")
+        second = self._create_bill(order)
+        self.assertEqual(order.grandora_list_status, "partially_billed")
+        second.action_post()
+        # Isolate payment-state aggregation from journal reconciliation configuration.
+        first.payment_state = "paid"
+        self.assertEqual(order.grandora_list_status, "partial")
+        second.payment_state = "in_payment"
+        self.assertEqual(order.grandora_list_status, "in_payment")
+        second.payment_state = "paid"
+        self.assertEqual(order.grandora_list_status, "paid")
+
+    def test_cancelled_and_credited_bills_do_not_leave_a_paid_purchase(self):
+        order = self._create_purchase_order(self._create_product("Credit Status Product"))
+        order.action_grandora_receive_products()
+        bill = self._create_bill(order)
+        bill.button_cancel()
+        self.assertEqual(order.grandora_list_status, "confirmed")
+        bill = self._create_bill(order, post=True)
+        today = fields.Date.context_today(self.env.user)
+        bill._reverse_moves([{"date": today, "invoice_date": today}], cancel=True)
+        self.assertNotEqual(order.grandora_list_status, "paid")
+
+    def test_posted_bill_coverage_converts_units(self):
+        order = self._create_purchase_order(self._create_product("UoM Status Product"), quantity=24)
+        order.action_grandora_receive_products()
+        bill = self._create_bill(order)
+        bill.invoice_line_ids.product_uom_id = self.env.ref("uom.product_uom_dozen")
+        bill.invoice_line_ids.quantity = 2
+        bill.action_post()
+        self.assertEqual(order.grandora_list_status, "pending")
+
+    def test_nonfinancial_states_and_purchase_only_access(self):
+        order = self.env["purchase.order"].create({"partner_id": self.partner.id})
+        for state in ("draft", "sent", "to approve", "cancel"):
+            order.state = state
+            self.assertEqual(order.grandora_list_status, state)
+        user = self.env["res.users"].create({
+            "name": "Purchase Only", "login": "purchase_status_no_accounting",
+            "groups_id": [(6, 0, [self.env.ref("purchase.group_purchase_user").id])],
+        })
+        self.assertNotIn("grandora_list_status", self.env["purchase.order"].with_user(user).fields_get())
+        arch = etree.fromstring(self.env["purchase.order"].with_user(user).get_view(
+            view_id=self.env.ref("purchase.purchase_order_kpis_tree").id, view_type="list"
+        )["arch"])
+        self.assertFalse(arch.xpath("//field[@name='grandora_list_status']"))
+        self.assertTrue(arch.xpath("//field[@name='state' and not(@column_invisible)]"))
+
+    def test_reporting_lists_and_unpaid_bill_domain(self):
+        for xmlid in ("purchase.purchase_order_kpis_tree", "purchase.purchase_order_tree", "purchase.purchase_order_view_tree"):
+            arch = etree.fromstring(self.env["purchase.order"].get_view(
+                view_id=self.env.ref(xmlid).id, view_type="list"
+            )["arch"])
+            self.assertEqual(len(arch.xpath("//field[@name='grandora_list_status']")), 1)
+        order = self._create_purchase_order(self._create_product("Unpaid Report Product"))
+        order.action_grandora_receive_products()
+        bill = self._create_bill(order)
+        action = self.env.ref("grandora_purchase_simple.action_unpaid_vendor_bills")
+        domain = safe_eval(action.domain) + [("id", "=", bill.id)]
+        self.assertFalse(self.env["account.move"].search(domain))
+        bill.action_post()
+        self.assertEqual(self.env["account.move"].search(domain), bill)
+        self._pay_bill(bill, bill.amount_residual)
+        self.assertFalse(self.env["account.move"].search(domain))
+        self.assertEqual(safe_eval(action.context)["group_by"], ["partner_id", "currency_id"])
 
     def test_purchase_view_uses_simple_actions(self):
         view = self.env.ref(

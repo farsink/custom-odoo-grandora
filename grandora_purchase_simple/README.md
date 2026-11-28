@@ -14,7 +14,21 @@ A focused Odoo 18 purchase-order workflow for ordinary warehouse staff. It simpl
 
 | Model | Type | Fields added |
 |---|---|---|
-| `purchase.order` | Inherit | Overrides the existing `state` selection label for `purchase` to display **Confirmed**. Adds workflow methods. |
+| `purchase.order` | Inherit | Overrides the existing `state` selection label for `purchase` to display **Confirmed**. Adds workflow methods and the read-only list-status field documented below. |
+
+## Purchase-list reporting
+
+- Accounting-authorized users see a calculated **Status** badge on purchase lists: RFQ, RFQ Sent, To Approve, Confirmed, Bill Draft, Partially Billed, Pending Payment, Partially Paid, In Payment, Paid, or Cancelled. Core purchase states and the existing form/workflow are unchanged.
+- Posted bill quantities (net of posted vendor credits, converted to each purchase line's unit) must cover all positive ordered quantities before payment labels apply. Draft/cancelled/reversed bills cannot make an order Paid; multiple bills are considered. Partial billing takes precedence over payment labels. Payment states come from the linked bills, including when one bill covers several orders; no misleading PO-specific balance is calculated.
+- Users without Accounting invoice access retain the existing order/billing status columns. The new financial status does not use `sudo` or broaden Accounting access.
+- Purchase → Reporting → **Unpaid Vendor Bills** opens posted vendor bills with remaining amounts, grouped by vendor and currency. Amount Due is the existing bill-currency residual; the report does not total unlike currencies or net unmatched advances/credits. Use the existing Overdue filter and open bills for payment details.
+- Vendor statement Print actions are available on that bill list through `grandora_partner_statement`. Per the approved scope, no new purchase-order or Contacts statement shortcut is added.
+
+## Fields added
+
+| Model | Field | Type | Computed/stored | Consumers |
+|---|---|---|---|---|
+| `purchase.order` | `grandora_list_status` | Selection | Computed, not stored; Accounting invoice group only | Purchase lists; derived from existing order quantities and bill/payment records |
 
 ## Workflow methods
 
@@ -29,6 +43,7 @@ The one-click receipt action intentionally rejects serial-tracked products, mult
 
 ## Cross-addon links
 
+- Depends on `grandora_partner_statement` for the vendor-reporting release and the Print statement actions on the unpaid-bill screen. The statement addon remains usable without Purchase.
 - Depends on `grandora_inventory_product_features` and reuses its `stock.picking` lot/batch automation. It does not add or duplicate stock, lot, or receipt-batch fields.
 - Indirectly uses the vendored `product_lot_sequence` module through `grandora_inventory_product_features`; that vendored addon is not modified.
 

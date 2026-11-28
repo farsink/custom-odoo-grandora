@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="vendor_payable_total">
+        <p class="text-end">
+            <strong t-if="currency['amount_due'] &lt;= 0">Amount to Pay: </strong>
+            <strong t-else="">Vendor Credit: </strong>
+            <span t-out="abs(currency['amount_due'])" t-options="{'widget': 'monetary', 'display_currency': display_currency}"/>
+        </p>
+        <p class="text-muted">Ledger balances use accounting signs: a credit balance represents an amount payable.</p>
+    </template>
+    <template id="vendor_activity_document" inherit_id="partner_statement.activity_statement_document" primary="True">
+        <xpath expr="//h2" position="replace"><h2>Vendor Activity Statement</h2></xpath>
+        <xpath expr="//div[@id='informations']" position="after">
+            <p t-if="not d['currencies']">No posted payable entries were found for this period.</p>
+        </xpath>
+        <xpath expr="//t[@name='activity']" position="after">
+            <t t-call="grandora_partner_statement.vendor_payable_total"/>
+        </xpath>
+    </template>
+    <template id="vendor_outstanding_document" inherit_id="partner_statement.outstanding_statement_document" primary="True">
+        <xpath expr="//h2" position="replace"><h2>Vendor Outstanding Statement</h2></xpath>
+        <xpath expr="//div[@id='informations']" position="after">
+            <p t-if="not d['currencies']">No outstanding payable entries were found as of the selected date.</p>
+        </xpath>
+        <xpath expr="//t[@name='outstanding']" position="after">
+            <t t-call="grandora_partner_statement.vendor_payable_total"/>
+        </xpath>
+    </template>
+    <template id="vendor_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="d" t-value="data[o.id]"/>
+                <t t-if="vendor_statement_type == 'activity'" t-call="grandora_partner_statement.vendor_activity_document" t-lang="o.lang"/>
+                <t t-else="" t-call="grandora_partner_statement.vendor_outstanding_document" t-lang="o.lang"/>
+            </t>
+        </t>
+    </template>
+    <record id="vendor_statement_pdf" model="ir.actions.report">
+        <field name="name">Vendor Statement</field>
+        <field name="model">grandora.vendor.statement.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">grandora_partner_statement.vendor_statement</field>
+        <field name="print_report_name">'%s - Vendor %s Statement - %s' % (object.bill_ids.commercial_partner_id.name if len(object.bill_ids.commercial_partner_id) == 1 else 'Vendors', object.statement_type.title(), object.date_end)</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_invoice'))]"/>
+    </record>
+</odoo>

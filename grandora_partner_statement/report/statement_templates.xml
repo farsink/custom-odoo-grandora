@@ -6,7 +6,7 @@
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>Invoice No.</th>
+                        <th><t t-if="account_type == 'liability_payable'">Bill / Entry No.</t><t t-else="">Invoice No.</t></th>
                         <th>Description</th>
                         <th class="amount">Debit</th>
                         <th class="amount">Credit</th>
@@ -55,7 +55,7 @@
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>Invoice No.</th>
+                        <th><t t-if="account_type == 'liability_payable'">Bill / Entry No.</t><t t-else="">Invoice No.</t></th>
                         <th>Description</th>
                         <th class="amount">Debit</th>
                         <th class="amount">Credit</th>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vendor_statement_wizard_view" model="ir.ui.view">
+        <field name="name">grandora.vendor.statement.wizard.form</field>
+        <field name="model">grandora.vendor.statement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Statement">
+                <p>Includes the full payable account for the selected bills' vendors, not just these bills. Draft bills are excluded.</p>
+                <group>
+                    <field name="bill_ids" widget="many2many_tags" readonly="1" options="{'no_open': True}"/>
+                    <field name="statement_type" widget="radio"/>
+                    <field name="date_start" invisible="statement_type != 'activity'" required="statement_type == 'activity'"/>
+                    <field name="date_end" string="As of / End Date"/>
+                </group>
+                <footer>
+                    <button name="action_view_pdf" string="View PDF" type="object" class="oe_highlight"/>
+                    <button name="action_export_pdf" string="Export PDF" type="object"/>
+                    <button name="action_export_xlsx" string="Export Excel" type="object"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="vendor_outstanding_print" model="ir.actions.server">
+        <field name="name">Vendor Outstanding Statement</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_invoice'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_grandora_vendor_statement('outstanding')</field>
+    </record>
+    <record id="vendor_activity_print" model="ir.actions.server">
+        <field name="name">Vendor Activity Statement</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_invoice'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_grandora_vendor_statement('activity')</field>
+    </record>
+</odoo>

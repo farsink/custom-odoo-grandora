@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_is_zero
 
@@ -9,6 +9,64 @@ class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
     state = fields.Selection(selection_add=[("purchase", "Confirmed")])
+
+    grandora_list_status = fields.Selection(
+        [
+            ("draft", "RFQ"), ("sent", "RFQ Sent"), ("to approve", "To Approve"),
+            ("confirmed", "Confirmed"), ("bill_draft", "Bill Draft"),
+            ("partially_billed", "Partially Billed"), ("pending", "Pending Payment"),
+            ("partial", "Partially Paid"), ("in_payment", "In Payment"),
+            ("paid", "Paid"), ("cancel", "Cancelled"),
+        ],
+        string="Status", compute="_compute_grandora_list_status",
+        groups="account.group_account_invoice",
+    )
+
+    @api.depends(
+        "state", "order_line.display_type", "order_line.product_qty", "order_line.product_uom",
+        "order_line.invoice_lines.quantity", "order_line.invoice_lines.product_uom_id",
+        "order_line.invoice_lines.move_id.state", "order_line.invoice_lines.move_id.move_type",
+        "order_line.invoice_lines.move_id.payment_state",
+    )
+    def _compute_grandora_list_status(self):
+        for order in self:
+            if order.state in ("draft", "sent", "to approve", "cancel"):
+                order.grandora_list_status = order.state
+                continue
+            bills = order.invoice_ids.filtered(
+                lambda bill: bill.move_type == "in_invoice" and bill.state != "cancel"
+                and bill.payment_state != "reversed"
+            )
+            posted = bills.filtered(lambda bill: bill.state == "posted")
+            drafts = bills.filtered(lambda bill: bill.state == "draft")
+            if not posted:
+                order.grandora_list_status = "bill_draft" if drafts else "confirmed"
+                continue
+            lines = order.order_line.filtered(lambda line: not line.display_type and line.product_qty > 0)
+            fully_billed = bool(lines) and not drafts
+            for line in lines:
+                quantity = sum(
+                    invoice_line.product_uom_id._compute_quantity(invoice_line.quantity, line.product_uom)
+                    * (-1 if invoice_line.move_id.move_type == "in_refund" else 1)
+                    for invoice_line in line._get_invoice_lines().filtered(
+                        lambda item: item.move_id.state == "posted"
+                        and item.move_id.move_type in ("in_invoice", "in_refund")
+                    )
+                )
+                if float_compare(quantity, line.product_qty, precision_rounding=line.product_uom.rounding) < 0:
+                    fully_billed = False
+            if not fully_billed:
+                order.grandora_list_status = "partially_billed"
+                continue
+            payment_states = set(posted.mapped("payment_state"))
+            if payment_states == {"paid"}:
+                order.grandora_list_status = "paid"
+            elif payment_states <= {"paid", "in_payment"}:
+                order.grandora_list_status = "in_payment"
+            elif payment_states & {"partial", "paid", "in_payment"}:
+                order.grandora_list_status = "partial"
+            else:
+                order.grandora_list_status = "pending"
 
     def _grandora_simple_receipt(self):
         """Return the one direct incoming receipt supported by the simple flow."""
