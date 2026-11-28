@@ -110,10 +110,16 @@ class SaleOrder(models.Model):
                     "smart button to review them."
                 )
             )
-        return {
-            "type": "ir.actions.act_window",
-            "res_model": "account.move",
-            "view_mode": "form",
-            "res_id": invoices.id,
-            "target": "current",
-        }
+        return self.action_view_invoice(invoices)
+
+    def action_view_invoice(self, invoices=False):
+        action = super().action_view_invoice(invoices)
+        if action.get("res_model") == "account.move":
+            invoice_view = self.env.ref(
+                "grandora_sale_simple.view_customer_invoice_form_no_create"
+            ).id
+            action["views"] = [
+                (invoice_view if mode == "form" else view_id, mode)
+                for view_id, mode in action["views"]
+            ]
+        return action

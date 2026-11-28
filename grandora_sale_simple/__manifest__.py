@@ -1,7 +1,7 @@
 {
     "name": "Grandora Simple Sales",
     "summary": "Simplified sales order and regular invoice workflow",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Sales/Sales",
     "author": "Grandora",
     "license": "LGPL-3",

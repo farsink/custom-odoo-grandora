@@ -50,6 +50,15 @@
                 <attribute name="statusbar_visible">draft,sale,cancel</attribute>
             </xpath>
 
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="is_storable" column_invisible="1"/>
+                <field name="grandora_available_qty" readonly="1" invisible="not is_storable"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//div[@name='ordered_qty']" position="after">
+                <field name="is_storable" invisible="1"/>
+                <field name="grandora_available_qty" readonly="1" invisible="not is_storable"/>
+            </xpath>
+
             <!-- Preserve Create and Edit while removing inline product quick-create. -->
             <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="attributes">
                 <attribute name="options">{'no_open': True, 'no_quick_create': True}</attribute>
