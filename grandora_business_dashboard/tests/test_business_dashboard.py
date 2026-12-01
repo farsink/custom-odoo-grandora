@@ -13,6 +13,12 @@ class TestGrandoraBusinessDashboard(AccountTestInvoicingCommon):
         super().setUpClass()
         cls.dashboard = cls.env["grandora.business.dashboard"]
 
+    def test_administrator_home_is_business_overview(self):
+        self.assertEqual(
+            self.env.ref("base.user_admin").action_id.id,
+            self.env.ref("grandora_business_dashboard.action_grandora_business_dashboard").id,
+        )
+
     def _create_posted_invoice(self, invoice_date, move_type="out_invoice"):
         return self._create_invoice_one_line(
             move_type=move_type,

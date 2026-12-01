@@ -1,6 +1,6 @@
 {
     "name": "Grandora Business Dashboard",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "summary": "Executive sales and current inventory overview",
     "category": "Productivity/Dashboard",
     "author": "Grandora",

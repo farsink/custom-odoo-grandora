@@ -11,7 +11,7 @@ Custom business modules for the local Odoo 18 Community development setup.
 | [`grandora_inventory_product_features`](grandora_inventory_product_features/README.md) | 18.0.1.0.2 | Consistent product pages/popups with classification, tabbed settings, and hidden taxes |
 | [`sale_lot_margin`](sale_lot_margin/README.md) | 18.0.1.0.0 | Percentage landing-cost entry |
 | [`grandora_onhand_batch_dashboard`](grandora_onhand_batch_dashboard/README.md) | 18.0.1.0.0 | Batch dashboard improvements |
-| [`grandora_business_dashboard`](grandora_business_dashboard/README.md) | 18.0.1.0.0 | Executive sales and inventory overview with period pills |
+| [`grandora_business_dashboard`](grandora_business_dashboard/README.md) | 18.0.1.0.1 | Business Overview as administrator home; manual app launcher retained |
 | [`grandora_invoice_report`](grandora_invoice_report/README.md) | 18.0.1.0.3 | New-tab invoice report with automatic browser print dialog |
 | [`grandora_partner_statement`](grandora_partner_statement/README.md) | 18.0.1.0.2 | Vendor Bills Print statements with native PDF preview and payable-ledger exports |
 | [`grandora_partner_type`](grandora_partner_type/README.md) | 18.0.1.0.0 | Explicit customer/vendor flags, header toggles, and Contacts filters |

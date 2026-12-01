@@ -6,6 +6,12 @@
         <field name="path">business-overview</field>
     </record>
 
+    <!-- The administrator's base XML ID is noupdate; write only its Home Action. -->
+    <function model="res.users" name="write">
+        <value eval="[ref('base.user_admin')]"/>
+        <value eval="{'action_id': ref('action_grandora_business_dashboard')}"/>
+    </function>
+
     <!-- Keep spreadsheet_dashboard_menu_dashboard on Odoo's native dashboard action. -->
     <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu">
         <field name="action" ref="action_grandora_business_dashboard"/>
