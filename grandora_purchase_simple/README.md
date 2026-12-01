@@ -53,6 +53,8 @@ None.
 
 ## Verification
 
+The bill-unit conversion regression explicitly prices the converted dozen units and checks a positive residual before expecting Pending Payment. Odoo recomputes the default price on unit changes; with a zero-cost test product, an unpriced converted bill is correctly marked Paid instead.
+
 ```bash
 ./odoo/venv/bin/python -m py_compile custom-addons/grandora_purchase_simple/models/purchase_order.py
 ./odoo/venv/bin/python -c "import lxml.etree as ET; ET.parse('custom-addons/grandora_purchase_simple/views/purchase_order_views.xml')"

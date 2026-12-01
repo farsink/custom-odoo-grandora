@@ -245,7 +245,10 @@ class TestGrandoraSimplePurchase(TransactionCase):
         bill = self._create_bill(order)
         bill.invoice_line_ids.product_uom_id = self.env.ref("uom.product_uom_dozen")
         bill.invoice_line_ids.quantity = 2
+        # Changing units resets the default price; keep this an unpaid, nonzero bill.
+        bill.invoice_line_ids.price_unit = 120
         bill.action_post()
+        self.assertGreater(bill.amount_residual, 0)
         self.assertEqual(order.grandora_list_status, "pending")
 
     def test_nonfinancial_states_and_purchase_only_access(self):
