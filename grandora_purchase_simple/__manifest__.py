@@ -1,7 +1,7 @@
 {
     "name": "Grandora Simple Purchase",
     "summary": "Safe purchase receiving and payment-aware vendor reporting",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "category": "Purchases",
     "author": "Grandora",
     "license": "LGPL-3",

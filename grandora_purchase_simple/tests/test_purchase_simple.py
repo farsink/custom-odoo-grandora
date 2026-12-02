@@ -189,6 +189,33 @@ class TestGrandoraSimplePurchase(TransactionCase):
             bill.action_post()
         return bill
 
+    def test_create_bill_button_only_when_quantities_are_invoiceable(self):
+        root = etree.fromstring(self.env["purchase.order"].get_view(view_type="form")["arch"])
+        buttons = root.xpath("//header/button[@name='action_create_invoice']")
+        self.assertEqual(len(buttons), 2)
+
+        def visible_buttons(order):
+            values = {"state": order.state, "invoice_status": order.invoice_status, "order_line": order.order_line.ids}
+            return sum(not safe_eval(button.get("invisible", "False"), values) for button in buttons)
+
+        product = self._create_product("Bill Button Product")
+        product.purchase_method = "receive"
+        order = self._create_purchase_order(product)
+        self.assertEqual(order.invoice_status, "no")
+        self.assertEqual(visible_buttons(order), 0)
+        order.action_grandora_receive_products()
+        self.assertEqual(order.invoice_status, "to invoice")
+        self.assertEqual(visible_buttons(order), 1)
+        bill = self._create_bill(order, quantity=2)
+        self.assertEqual(order.invoice_status, "to invoice")
+        self.assertEqual(visible_buttons(order), 1)
+        bill.invoice_line_ids.quantity = 5
+        self.assertEqual(order.invoice_status, "invoiced")
+        self.assertEqual(visible_buttons(order), 0)
+        bill.action_post()
+        self.assertEqual(visible_buttons(order), 0)
+        self.assertTrue(root.xpath("//button[@name='action_view_invoice']"))
+
     def _pay_bill(self, bill, amount):
         form = Form(self.env["account.payment.register"].with_context(
             active_model="account.move", active_ids=bill.ids,

@@ -15,7 +15,7 @@ Custom business modules for the local Odoo 18 Community development setup.
 | [`grandora_invoice_report`](grandora_invoice_report/README.md) | 18.0.1.0.3 | New-tab invoice report with automatic browser print dialog |
 | [`grandora_partner_statement`](grandora_partner_statement/README.md) | 18.0.1.0.2 | Vendor Bills Print statements with native PDF preview and payable-ledger exports |
 | [`grandora_partner_type`](grandora_partner_type/README.md) | 18.0.1.0.0 | Explicit customer/vendor flags, header toggles, and Contacts filters |
-| [`grandora_purchase_simple`](grandora_purchase_simple/README.md) | 18.0.1.0.2 | Payment-aware purchase reporting; nonzero bill-unit conversion regression |
+| [`grandora_purchase_simple`](grandora_purchase_simple/README.md) | 18.0.1.0.3 | Hide Create Bill when no purchase quantities are invoiceable |
 | [`grandora_sale_simple`](grandora_sale_simple/README.md) | 18.0.1.0.1 | Available stock on sales lines; hide New on customer invoice screens |
 | [`custom_admin_home`](custom_admin_home/README.md) | 18.0.1.0.0 | Admin home access check |
 | [`business_inventory_sales`](business_inventory_sales/README.md) | 18.0.1.0.2 | Skip empty delivery shells when invoicing services |

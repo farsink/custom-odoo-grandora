@@ -8,6 +8,7 @@ A focused Odoo 18 purchase-order workflow for ordinary warehouse staff. It simpl
 - Replaces the standard PO receipt-navigation action with **Receive Products** for safe, full, one-step warehouse receipts.
 - Labels the confirmed PO state **Confirmed** and keeps it confirmed after receipt; the technical **Locked** state is not shown in the simplified status bar.
 - Leaves Odoo's normal receipt, lot, stock valuation, and audit records in place, with receipt and bill smart buttons available for troubleshooting.
+- Shows **Create Bill** only when Odoo reports invoiceable quantities; otherwise use **Vendor Bills** to open existing draft or posted bills. Partial billing and receipt-based bill control remain unchanged.
 - Cancels draft or unreceived orders normally. For received orders, cancellation first creates and validates standard stock returns with the original lots, cancels pending receipts, and then cancels the PO. Posted vendor bills still block cancellation.
 
 ## Models
@@ -52,6 +53,8 @@ The one-click receipt action intentionally rejects serial-tracked products, mult
 None.
 
 ## Verification
+
+The Create Bill regression checks the merged form and actual invoice status before receipt, after receipt, with a partially billed order, and with fully billed draft and posted bills.
 
 The bill-unit conversion regression explicitly prices the converted dozen units and checks a positive residual before expecting Pending Payment. Odoo recomputes the default price on unit changes; with a zero-cost test product, an unpriced converted bill is correctly marked Paid instead.
 
