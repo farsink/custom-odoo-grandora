@@ -17,7 +17,7 @@ Cost fields are group-restricted (`_COST_GROUPS`) — keep that protection when 
 
 ## Cross-addon links
 - Depends on `grandora_inventory_product_features`: the SQL in `init()` reads `product.template` columns `brand_id`, `item_group_id`, `total_cost` directly. Any schema change there requires updating this SQL and re-upgrading both modules.
-- The source addon's audited **Correct unit** action preserves quant quantities, valuation and product costs. This view continues to read the same product/quant columns and displays the corrected native product UoM; no SQL/schema change is needed here.
+- The source addon's audited normal unit-field Save preserves quant quantities, valuation and product costs. This view continues to read the same product/quant columns and displays the corrected native product UoM; no SQL/schema change is needed here.
 - `supplier_batch` mirrors `grandora.receipt.batch.line.supplier_lot` / `stock.lot.supplier_lot`.
 - `grandora_business_dashboard` is a downstream consumer: it aggregates this view’s current `batch_value`, `is_low_stock`, `expiry_date`, `quantity`, `product_id`, `lot_id`, and `company_id` fields. Keep these semantics stable or update the dashboard and its tests together.
 

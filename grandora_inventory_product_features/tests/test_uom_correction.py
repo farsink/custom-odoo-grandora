@@ -1,3 +1,4 @@
+import base64
 from unittest.mock import patch
 
 from lxml import etree
@@ -21,7 +22,7 @@ class TestProductUomCorrection(TransactionCase):
         cls.target = cls.env.ref('uom.product_uom_kgm')
         cls.partner = cls.env['res.partner'].create({'name': 'Unit correction partner'})
         cls.worker = new_test_user(cls.env, login='uom_stock_worker', groups='stock.group_stock_user')
-        cls.manager = new_test_user(cls.env, login='uom_correction_manager', groups='stock.group_stock_manager,account.group_account_manager,sales_team.group_sale_manager,purchase.group_purchase_manager')
+        cls.manager = new_test_user(cls.env, login='uom_correction_manager', groups='stock.group_stock_manager,account.group_account_manager,sales_team.group_sale_manager,purchase.group_purchase_manager,uom.group_uom')
         cls.inventory_manager = new_test_user(cls.env, login='uom_inventory_manager', groups='stock.group_stock_manager,sales_team.group_sale_manager,purchase.group_purchase_manager')
 
     def setUp(self):
@@ -87,9 +88,131 @@ class TestProductUomCorrection(TransactionCase):
             'valuation': self.env['stock.valuation.layer'].search([('product_id', '=', self.product.id)]).read(['quantity', 'unit_cost', 'value', 'remaining_qty', 'remaining_value']),
         }
 
-    def test_normal_unit_edit_remains_blocked(self):
+    def _latest_correction(self):
+        return self.env['grandora.product.uom.correction'].search([
+            ('product_tmpl_id', '=', self.product.product_tmpl_id.id),
+        ], order='id desc', limit=1)
+
+    def test_normal_template_save_corrects_labels_without_conversion(self):
+        before = self._numbers()
+        self.product.product_tmpl_id.with_user(self.manager).write({'uom_id': self.target.id})
+        self.assertEqual(self.product.uom_id, self.target)
+        self.assertEqual(self.product.uom_po_id, self.target)
+        self.assertEqual(self.bill.invoice_line_ids.product_uom_id, self.target)
+        self.assertEqual(self.picking.move_line_ids.product_uom_id, self.target)
+        self.assertEqual(self._numbers(), before)
+        correction = self._latest_correction()
+        self.assertEqual(correction.state, 'applied')
+        self.assertEqual(correction.applied_by_id, self.manager)
+        correction.with_user(self.manager).action_reverse()
+        self.assertEqual(self._numbers(), before)
+
+    def test_normal_variant_save_corrects_labels_without_conversion(self):
+        before = self._numbers()
+        self.product.with_user(self.manager).write({'uom_id': self.target.id, 'uom_po_id': self.target.id})
+        self.assertEqual(self.product.uom_id, self.target)
+        self.assertEqual(self.order.order_line.product_uom, self.target)
+        self.assertEqual(self.sale.order_line.product_uom, self.target)
+        self.assertEqual(self._numbers(), before)
+        self._latest_correction().with_user(self.manager).action_reverse()
+        self.assertEqual(self.product.uom_id, self.source)
+        self.assertEqual(self._numbers(), before)
+
+    def test_same_unit_save_does_not_create_a_correction(self):
+        before = self._numbers()
+        self.product.product_tmpl_id.write({'uom_id': self.source.id})
+        self.assertFalse(self._latest_correction())
+        self.assertEqual(self._numbers(), before)
+
+    def test_normal_save_keeps_explicit_unrelated_edits(self):
+        self.product.with_user(self.manager).write({
+            'uom_id': self.target.id, 'uom_po_id': self.target.id,
+            'list_price': 99, 'barcode': 'UOM-SAVE-TEST',
+        })
+        self.assertEqual(self.product.list_price, 99)
+        self.assertEqual(self.product.barcode, 'UOM-SAVE-TEST')
+        self.assertEqual(self.sale.order_line.price_unit, 71)
+        self.assertEqual(self.order.order_line.price_unit, 52)
+        self._latest_correction().with_user(self.manager).action_reverse()
+        self.assertEqual(self.product.uom_id, self.source)
+        self.assertEqual(self.product.list_price, 99)
+        self.assertEqual(self.product.barcode, 'UOM-SAVE-TEST')
+
+    def test_failed_save_rolls_back_other_edits_and_audit(self):
+        before = self._numbers()
+        self.env.company.fiscalyear_lock_date = fields.Date.today()
+        for product in (self.product.product_tmpl_id, self.product):
+            with self.subTest(model=product._name):
+                with self.assertRaises(UserError):
+                    product.write({'uom_id': self.target.id, 'list_price': 123, 'barcode': 'FAILED-UOM-SAVE'})
+                self.assertEqual(self.product.uom_id, self.source)
+                self.assertFalse(self.product.barcode)
+                self.assertFalse(self._latest_correction())
+                self.assertEqual(self._numbers(), before)
+
+    def test_late_save_failure_rolls_back_labels_other_edits_and_audit(self):
+        before = self._numbers()
+        model = self.env['grandora.product.uom.correction']
+        original = type(model)._write_units
+
+        def fail_after_updates(record, before_units, target_id=None):
+            original(record, before_units, target_id)
+            raise UserError('Simulated failure after updating labels')
+
+        with patch.object(type(model), '_write_units', fail_after_updates):
+            with self.assertRaises(UserError):
+                self.product.write({'uom_id': self.target.id, 'list_price': 123, 'barcode': 'FAILED-LATE-SAVE'})
+        self.assertEqual(self.product.uom_id, self.source)
+        self.assertFalse(self.product.barcode)
+        self.assertFalse(self._latest_correction())
+        self.assertEqual(self._numbers(), before)
+
+    def test_archived_invoice_pdf_blocks_normal_save(self):
+        self.bill.invoice_pdf_report_file = base64.b64encode(b'%PDF-1.4 archived test invoice')
+        self.assertTrue(self.bill.invoice_pdf_report_id)
         with self.assertRaises(UserError):
             self.product.product_tmpl_id.write({'uom_id': self.target.id})
+        self.assertEqual(self.product.uom_id, self.source)
+        self.assertFalse(self._latest_correction())
+
+    def test_bulk_save_is_atomic_when_one_product_has_mixed_units(self):
+        second = self.env['product.product'].create({
+            'name': 'Second mislabeled product', 'uom_id': self.source.id,
+            'uom_po_id': self.source.id, 'tracking': 'none',
+        })
+        self.sale.order_line.copy({
+            'order_id': self.sale.id, 'product_id': second.id,
+            'product_uom': self.env.ref('uom.product_uom_dozen').id,
+        })
+        templates = (self.product | second).product_tmpl_id
+        with self.assertRaises(UserError):
+            templates.write({'uom_id': self.target.id, 'description_sale': 'Should roll back'})
+        self.assertEqual(templates.uom_id, self.source)
+        self.assertTrue(all(not product.description_sale for product in templates))
+        self.assertFalse(self._latest_correction())
+
+    def test_sync_context_cannot_bypass_unit_safety(self):
+        self.env.company.fiscalyear_lock_date = fields.Date.today()
+        for flag in ('grandora_skip_total_cost_sync', 'grandora_skip_lot_sequence_sync'):
+            with self.assertRaises(UserError):
+                self.product.product_tmpl_id.with_context(**{flag: True}).write({'uom_id': self.target.id})
+            self.assertEqual(self.product.uom_id, self.source)
+            self.assertFalse(self._latest_correction())
+
+    def test_conflicting_purchase_unit_is_rejected_atomically(self):
+        with self.assertRaises(UserError):
+            self.product.product_tmpl_id.write({
+                'uom_id': self.target.id,
+                'uom_po_id': self.env.ref('uom.product_uom_dozen').id,
+                'list_price': 123,
+            })
+        self.assertEqual(self.product.uom_id, self.source)
+        self.assertFalse(self._latest_correction())
+
+    def test_direct_save_requires_accounting_access(self):
+        with self.assertRaises(AccessError):
+            self.product.with_user(self.inventory_manager).write({'uom_id': self.target.id})
+        self.assertFalse(self._latest_correction())
 
     def test_correct_units_preserves_stock_money_and_identity(self):
         before = self._numbers()
@@ -201,7 +324,7 @@ class TestProductUomCorrection(TransactionCase):
         with self.assertRaises(AccessError):
             correction.with_user(self.worker).action_review()
         with self.assertRaises(AccessError):
-            self.product.product_tmpl_id.with_user(self.worker).action_correct_uom()
+            self.product.product_tmpl_id.with_user(self.worker).write({'uom_id': self.target.id})
 
     def test_audit_cannot_be_forged_or_edited(self):
         model = self.env['grandora.product.uom.correction']
@@ -259,6 +382,10 @@ class TestProductUomCorrection(TransactionCase):
             other.execute('LOCK TABLE stock_move IN ROW EXCLUSIVE MODE NOWAIT')
             with self.assertRaises(UserError):
                 correction.action_review()
+            with self.assertRaises(UserError):
+                self.product.write({'uom_id': self.target.id, 'barcode': 'FAILED-BUSY-SAVE'})
+            self.assertFalse(self.product.barcode)
+            self.assertEqual(self._latest_correction(), correction)
             other.rollback()
         self.assertEqual(self.product.uom_id, self.source)
         self.assertEqual(correction.state, 'draft')
@@ -315,14 +442,17 @@ class TestProductUomCorrection(TransactionCase):
             correction.action_review()
         self.assertEqual(correction.state, 'applied')
 
-    def test_product_actions_and_form(self):
+    def test_existing_product_and_variant_forms_save_without_extra_buttons(self):
         for model, product in [('product.template', self.product.product_tmpl_id), ('product.product', self.product)]:
-            root = etree.fromstring(self.env[model].get_view(view_type='form')['arch'])
-            self.assertTrue(root.xpath("//button[@name='action_correct_uom']"))
-            self.assertTrue(root.xpath("//button[@name='action_view_uom_corrections']"))
-            action = product.action_correct_uom()
-            self.assertEqual(action['res_model'], 'grandora.product.uom.correction')
-            with Form(self.env[action['res_model']].with_context(**action['context'])) as form:
-                form.target_uom_id = self.target
-                form.reason = 'Wrong unit label'
-            self.assertEqual(form.record.source_uom_id, self.source)
+            with self.subTest(model=model):
+                root = etree.fromstring(self.env[model].get_view(view_type='form')['arch'])
+                self.assertFalse(root.xpath("//button[@name='action_correct_uom' or @name='action_view_uom_corrections']"))
+                self.assertTrue(root.xpath("//field[@name='uom_id']"))
+                before = self._numbers()
+                with Form(product.with_user(self.manager)) as form:
+                    form.uom_id = self.target
+                self.assertEqual(self.product.uom_id, self.target)
+                self.assertEqual(self.product.uom_po_id, self.target)
+                self.assertEqual(self._numbers(), before)
+                self._latest_correction().with_user(self.manager).action_reverse()
+                self.assertEqual(self.product.uom_id, self.source)

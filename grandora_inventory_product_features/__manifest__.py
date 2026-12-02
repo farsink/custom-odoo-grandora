@@ -1,7 +1,7 @@
 {
     "name": "Grandora Inventory Product Features",
     "summary": "Product references, landed cost components, lot tracking defaults, brand and item group fields.",
-    "version": "18.0.1.0.4",
+    "version": "18.0.1.0.5",
     "category": "Inventory/Inventory",
     "author": "Grandora",
     "license": "LGPL-3",
@@ -22,8 +22,8 @@
         "views/res_config_settings_views.xml",
         "views/product_brand_views.xml",
         "views/product_item_group_views.xml",
-        "views/product_template_views.xml",
         "views/product_uom_correction_views.xml",
+        "views/product_template_views.xml",
         "views/inventory_menu_views.xml",
         "views/product_category_views.xml",
         "views/stock_picking_views.xml",

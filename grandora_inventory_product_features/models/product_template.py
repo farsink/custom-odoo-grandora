@@ -1,6 +1,6 @@
 import re
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import str2bool
 
@@ -206,6 +206,26 @@ class ProductTemplate(models.Model):
         return templates
 
     def write(self, vals):
+        if 'uom_id' in vals and any(template.uom_id.id != vals['uom_id'] for template in self):
+            self.check_access('write')
+            self.check_field_access_rights('write', vals.keys())
+            with self.env.cr.savepoint():
+                if len(self) > 1:
+                    return all(template.write(vals) for template in self)
+                if 'uom_po_id' in vals and vals['uom_po_id'] != vals['uom_id']:
+                    raise ValidationError(_('When correcting a unit label, the purchase unit must match the new unit. Configure other purchase units after saving.'))
+                other_values = {name: value for name, value in vals.items() if name not in ('uom_id', 'uom_po_id')}
+                if other_values:
+                    self.write(other_values)
+                correction = self.env['grandora.product.uom.correction'].create({
+                    'product_tmpl_id': self.id,
+                    'target_uom_id': vals['uom_id'],
+                    'reason': _('Corrected by changing the product unit field.'),
+                })
+                correction.action_review()
+                correction.confirmed = True
+                correction.action_apply()
+                return True
         if self.env.context.get("grandora_skip_total_cost_sync"):
             return super().write(vals)
         vals = dict(vals)
@@ -252,29 +272,6 @@ class ProductTemplate(models.Model):
                     initialize=template.id in sequence_initialize_ids
                 )
         return res
-
-    def action_correct_uom(self):
-        self.ensure_one()
-        self.check_access('write')
-        self.env['grandora.product.uom.correction']._check_manager()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': 'Correct product unit',
-            'res_model': 'grandora.product.uom.correction',
-            'view_mode': 'form', 'target': 'new',
-            'context': dict(self.env.context, default_product_tmpl_id=self.id, default_source_uom_id=self.uom_id.id),
-        }
-
-    def action_view_uom_corrections(self):
-        self.ensure_one()
-        self.check_access('read')
-        self.env['grandora.product.uom.correction']._check_manager()
-        return {
-            'type': 'ir.actions.act_window', 'name': 'Unit corrections',
-            'res_model': 'grandora.product.uom.correction',
-            'view_mode': 'list,form',
-            'domain': [('product_tmpl_id', '=', self.id)],
-        }
 
     def _grandora_update_sale_price(self):
         markup = float(self.env['ir.config_parameter'].sudo().get_param(

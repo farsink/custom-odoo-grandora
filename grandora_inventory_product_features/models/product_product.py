@@ -4,13 +4,18 @@ from odoo import api, models
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
-    def action_correct_uom(self):
-        self.ensure_one()
-        return self.product_tmpl_id.action_correct_uom()
-
-    def action_view_uom_corrections(self):
-        self.ensure_one()
-        return self.product_tmpl_id.action_view_uom_corrections()
+    def write(self, vals):
+        if 'uom_id' in vals and any(product.uom_id.id != vals['uom_id'] for product in self):
+            self.check_access('write')
+            self.check_field_access_rights('write', vals.keys())
+            with self.env.cr.savepoint():
+                unit_values = {name: value for name, value in vals.items() if name in ('uom_id', 'uom_po_id')}
+                other_values = {name: value for name, value in vals.items() if name not in unit_values}
+                if other_values:
+                    super().write(other_values)
+                # Correct the template last so its audit includes the whole variant Save.
+                return self.product_tmpl_id.write(unit_values)
+        return super().write(vals)
 
     @api.model_create_multi
     def create(self, vals_list):

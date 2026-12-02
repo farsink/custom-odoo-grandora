@@ -57,9 +57,8 @@
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="action_correct_uom" string="Correct unit" type="object" groups="stock.group_stock_manager" invisible="not id"/>
-                <button name="action_view_uom_corrections" string="Unit corrections" type="object" groups="stock.group_stock_manager" invisible="not id"/>
+            <xpath expr="//field[@name='uom_id']" position="attributes">
+                <attribute name="help">Changing this unit corrects the product and linked historical unit labels. Quantities and prices are not converted.</attribute>
             </xpath>
         </field>
     </record>

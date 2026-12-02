@@ -22,7 +22,7 @@ Copies Grandora product costs onto sale order lines and computes margin from `to
 ## Cross-addon links
 - Depends on `grandora_inventory_product_features` — its compute depends on `product_id.product_tmpl_id.landing_cost_actual` and `.total_cost`. Renaming/changing those fields breaks this module's stored computes.
 - Currency conversion to line company currency via `_convert_to_sol_currency`.
-- The source addon's **Correct unit** action changes native product/sale-line UoM labels together, not quantity, price, cost or stored margin values. Existing `landing_cost_actual` / `total_cost` field contracts and this module's schema are unchanged.
+- The source addon's normal unit-field Save changes native product/sale-line UoM labels together, not quantity, price, cost or stored margin values. Existing `landing_cost_actual` / `total_cost` field contracts and this module's schema are unchanged.
 
 ## Depends on
 `sale_management`, `sale_stock`, `stock_account`, `sale_margin`, `grandora_inventory_product_features`.
