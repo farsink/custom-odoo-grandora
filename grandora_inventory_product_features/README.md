@@ -28,6 +28,11 @@ Product references (auto SKU), brand/item-group classification, base/landing cos
 | `total_cost` | Float, computed+stored | `base_cost + landing_cost_actual`; synced back to Odoo's `standard_price`. **Consumed by `sale_lot_margin` and dashboard SQL** |
 | `minimum_shelf_life_days` | Integer | Shelf-life rule used in expiry checks |
 
+### On `res.config.settings`
+| Field | Type | Notes |
+|---|---|---|
+| `sale_markup` | Float | Transient settings field; persisted as global system parameter `grandora_inventory_product_features.sale_markup`, default 15%. Consumed by product sale-price calculation. |
+
 ### On `grandora.receipt.batch.line`
 `picking_id`, `move_id`, `received_qty`, `supplier_lot`, `expiry_date`, `manufacture_date`, `quality_status` (`pass`/`fail`/`pending`), `internal_lot_id` (→ `stock.lot`), `lot_name`.
 
@@ -40,6 +45,7 @@ Product references (auto SKU), brand/item-group classification, base/landing cos
 - **Inventory landing page**: the Inventory app opens the storable Product Templates list by default; the standard Overview menu remains available.
 - **Product pages and creation popups**: the shared template/variant form exposes Brand and Item Group (optional) and the existing Grandora cost fields in General Information. Invoicing Policy and the product explanation are in Sales. Stock tracking, lot sequences, and lot valuation are in Inventory; their existing defaults, permissions, and conditional visibility are preserved. Customer tax labels/containers (including tax summaries) and vendor tax fields are hidden; tax records, defaults, and calculations are unchanged.
 - **Product list defaults**: Base Cost and Grandora Total Cost are shown; duplicate Odoo standard cost and landing-cost columns are hidden.
+- **Automatic sales price**: on creation or Base Cost change, set Odoo Sales Price to Base Cost plus the configured markup (15% by default), rounded in the product currency. Manual Sales Price edits persist until Base Cost changes; changing the markup or landing cost does not reprice existing products. Pricelists remain independent.
 - **Auto product SKU**: `create()` assigns next reference from sequence code `grandora.product.reference` when `default_code` is empty.
 - **Cost sync**: `total_cost` ↔ Odoo `standard_price` kept in sync via `_grandora_sync_standard_price_from_total()`; guard context keys `grandora_skip_total_cost_sync` / `grandora_skip_lot_sequence_sync` must be preserved.
 - **Lot tracking defaults**: new storable products default to `tracking = "lot"` and stock-tracked (`is_storable = True`) (configurable via `default_new_storable_products_to_lots` system parameter; an explicit `default_is_storable` context value is still respected).

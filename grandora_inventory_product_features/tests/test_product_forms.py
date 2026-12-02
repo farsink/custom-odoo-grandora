@@ -5,6 +5,32 @@ from odoo.tests import Form, TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestProductForms(TransactionCase):
+    def test_base_cost_markup(self):
+        self.env['ir.config_parameter'].sudo().set_param('grandora_inventory_product_features.sale_markup', '15')
+        product = self.env['product.template'].create({'name': 'Markup test', 'base_cost': 100, 'landing_cost': 20})
+        self.assertAlmostEqual(product.list_price, 115)
+        product.write({'list_price': 140})
+        product.write({'landing_cost': 30})
+        self.assertAlmostEqual(product.list_price, 140)
+        product.write({'base_cost': 200})
+        self.assertAlmostEqual(product.list_price, 230)
+        self.env['ir.config_parameter'].sudo().set_param('grandora_inventory_product_features.sale_markup', '20')
+        self.assertAlmostEqual(product.list_price, 230)
+        product.write({'base_cost': 50})
+        self.assertAlmostEqual(product.list_price, 60)
+
+    def test_markup_setting_and_variant(self):
+        from odoo.exceptions import ValidationError
+        settings = self.env['res.config.settings'].create({'sale_markup': 0})
+        settings.set_values()
+        self.assertEqual(self.env['res.config.settings'].get_values()['sale_markup'], 0)
+        variant = self.env['product.product'].create({'name': 'Variant markup', 'base_cost': 50})
+        self.assertEqual(variant.list_price, 50)
+        variant.write({'base_cost': 80})
+        self.assertEqual(variant.list_price, 80)
+        with self.assertRaises(ValidationError):
+            self.env['res.config.settings'].create({'sale_markup': -1}).set_values()
+
     def test_shared_product_layout(self):
         for model in ("product.template", "product.product"):
             with self.subTest(model=model):

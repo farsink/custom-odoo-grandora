@@ -201,6 +201,7 @@ class ProductTemplate(models.Model):
                 vals["base_cost"] = vals.get("standard_price") or 0.0
         templates = super().create(vals_list)
         templates._grandora_sync_standard_price_from_total()
+        templates._grandora_update_sale_price()
         templates._grandora_ensure_lot_sequence(initialize=True)
         return templates
 
@@ -239,7 +240,10 @@ class ProductTemplate(models.Model):
         # The default tracking is only set on creation.
         if "standard_price" in vals and "base_cost" not in vals:
             vals["base_cost"] = vals.get("standard_price") or 0.0
+        old_base_costs = {template.id: template.base_cost for template in self} if "base_cost" in vals else {}
         res = super().write(vals)
+        if old_base_costs:
+            self.filtered(lambda template: template.base_cost != old_base_costs[template.id])._grandora_update_sale_price()
         if {"base_cost", "landing_cost", "landing_cost_type", "standard_price"} & set(vals):
             self._grandora_sync_standard_price_from_total()
         if not skip_lot_sequence_sync and {"name", "tracking"} & set(vals):
@@ -248,6 +252,13 @@ class ProductTemplate(models.Model):
                     initialize=template.id in sequence_initialize_ids
                 )
         return res
+
+    def _grandora_update_sale_price(self):
+        markup = float(self.env['ir.config_parameter'].sudo().get_param(
+            'grandora_inventory_product_features.sale_markup', '15'
+        ))
+        for template in self:
+            template.list_price = template.currency_id.round(template.base_cost * (1 + markup / 100))
 
     def _grandora_sync_standard_price_from_total(self):
         for template in self:

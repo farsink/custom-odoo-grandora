@@ -6,6 +6,9 @@
         <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//setting[@id='full_traceability']" position="after">
+                <setting id="grandora_sale_markup" string="Sales Price Markup (%)" help="Markup applied to Base Cost for new products and Base Cost changes.">
+                    <field name="sale_markup"/>
+                </setting>
                 <setting id="new_storable_products_lot_tracking"
                          invisible="not group_stock_production_lot"
                          help="Default newly created storable goods to lot tracking while preserving explicit product choices.">

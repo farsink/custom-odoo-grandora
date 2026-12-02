@@ -18,4 +18,7 @@ class ProductProduct(models.Model):
                     vals["tracking"] = "lot"
         products = super().create(vals_list)
         products.product_tmpl_id._grandora_sync_standard_price_from_total()
+        for product, vals in zip(products, vals_list):
+            if not vals.get('product_tmpl_id'):
+                product.product_tmpl_id._grandora_update_sale_price()
         return products
