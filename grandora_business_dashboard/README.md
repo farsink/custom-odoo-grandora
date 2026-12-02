@@ -49,6 +49,7 @@ All internal users can view these aggregate KPIs, including inventory value. The
 
 ## Cross-addon links
 - Depends on `grandora_onhand_batch_dashboard` and reuses its active-company batch valuation, low-stock, expiry, product, lot, and quantity semantics.
+- Inventory's audited unit-label correction preserves quantities, costs and valuation; executive aggregate semantics remain unchanged. The source of truth remains `grandora_inventory_product_features` through the on-hand dashboard.
 - Depends on Odoo `spreadsheet_dashboard` only to make Business Overview the default action of the existing Dashboards app. The native Dashboards submenu remains available.
 
 ## Verification

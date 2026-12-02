@@ -50,6 +50,7 @@ The automatic invoice flow requires complete available stock for every storable 
 - Reuses core `sale_stock`/`stock` product stock calculations; no custom quantity ledger or persistent inventory copy is added.
 - Depends on `sale_lot_margin` for Grandora sale-line cost/margin fields and its dependency on `grandora_inventory_product_features`.
 - Depends on `grandora_invoice_report` for the customer invoice layout and direct print action.
+- Inventory's audited **Correct unit** action preserves quantities/prices while correcting native product, stock, sale and invoice unit references. Available stock continues to consume core `free_qty`; no parallel stock data or sale-line field is added here.
 - Does not depend on the `business_inventory_sales` sandbox addon.
 
 ## Downstream dependents

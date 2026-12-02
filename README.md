@@ -8,7 +8,7 @@ Custom business modules for the local Odoo 18 Community development setup.
 
 | Addon | Version | Latest functional change |
 |---|---|---|
-| [`grandora_inventory_product_features`](grandora_inventory_product_features/README.md) | 18.0.1.0.3 | Configurable automatic Sales Price markup on Base Cost |
+| [`grandora_inventory_product_features`](grandora_inventory_product_features/README.md) | 18.0.1.0.4 | Audited same-product unit-label correction with guarded reversal |
 | [`sale_lot_margin`](sale_lot_margin/README.md) | 18.0.1.0.0 | Percentage landing-cost entry |
 | [`grandora_onhand_batch_dashboard`](grandora_onhand_batch_dashboard/README.md) | 18.0.1.0.0 | Batch dashboard improvements |
 | [`grandora_business_dashboard`](grandora_business_dashboard/README.md) | 18.0.1.0.1 | Business Overview as administrator home; manual app launcher retained |

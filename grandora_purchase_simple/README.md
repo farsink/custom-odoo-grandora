@@ -46,6 +46,7 @@ The one-click receipt action intentionally rejects serial-tracked products, mult
 
 - Depends on `grandora_partner_statement` for the vendor-reporting release and the Print statement actions on the unpaid-bill screen. The statement addon remains usable without Purchase.
 - Depends on `grandora_inventory_product_features` and reuses its `stock.picking` lot/batch automation. It does not add or duplicate stock, lot, or receipt-batch fields.
+- Inventory's **Correct unit** action corrects native purchase/receipt/bill UoM labels together without changing quantity, unit price, bill balance or financial-status inputs. New operations use the corrected product unit; mixed-unit or locked-document cases are rejected by the owning inventory addon.
 - Indirectly uses the vendored `product_lot_sequence` module through `grandora_inventory_product_features`; that vendored addon is not modified.
 
 ## Downstream dependents

@@ -4,6 +4,14 @@ from odoo import api, models
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
+    def action_correct_uom(self):
+        self.ensure_one()
+        return self.product_tmpl_id.action_correct_uom()
+
+    def action_view_uom_corrections(self):
+        self.ensure_one()
+        return self.product_tmpl_id.action_view_uom_corrections()
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:

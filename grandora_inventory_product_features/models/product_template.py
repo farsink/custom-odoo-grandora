@@ -253,6 +253,29 @@ class ProductTemplate(models.Model):
                 )
         return res
 
+    def action_correct_uom(self):
+        self.ensure_one()
+        self.check_access('write')
+        self.env['grandora.product.uom.correction']._check_manager()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Correct product unit',
+            'res_model': 'grandora.product.uom.correction',
+            'view_mode': 'form', 'target': 'new',
+            'context': dict(self.env.context, default_product_tmpl_id=self.id, default_source_uom_id=self.uom_id.id),
+        }
+
+    def action_view_uom_corrections(self):
+        self.ensure_one()
+        self.check_access('read')
+        self.env['grandora.product.uom.correction']._check_manager()
+        return {
+            'type': 'ir.actions.act_window', 'name': 'Unit corrections',
+            'res_model': 'grandora.product.uom.correction',
+            'view_mode': 'list,form',
+            'domain': [('product_tmpl_id', '=', self.id)],
+        }
+
     def _grandora_update_sale_price(self):
         markup = float(self.env['ir.config_parameter'].sudo().get_param(
             'grandora_inventory_product_features.sale_markup', '15'
