@@ -12,6 +12,23 @@ class ResPartner(models.Model):
         string="Is a Vendor",
         default=lambda self: self.env.context.get("res_partner_search_mode") == "supplier",
     )
+    partner_type = fields.Char(
+        string="Type",
+        compute="_compute_partner_type",
+        readonly=True,
+    )
+
+    @api.depends("is_customer", "is_vendor")
+    def _compute_partner_type(self):
+        for partner in self:
+            if partner.is_customer and partner.is_vendor:
+                partner.partner_type = "Customer & Vendor"
+            elif partner.is_customer:
+                partner.partner_type = "Customer"
+            elif partner.is_vendor:
+                partner.partner_type = "Vendor"
+            else:
+                partner.partner_type = "Neither"
 
     @api.model_create_multi
     def create(self, vals_list):
