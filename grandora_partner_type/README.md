@@ -49,12 +49,12 @@ Importing a file exported with an older Odoo version, or after renaming the colu
 ## Cross-addon links
 
 - Depends on Odoo's `contacts`, `sale_management`, `purchase`, and `web` modules.
-- Does not depend on, or expose fields for, another custom addon.
+- Does not depend on another custom addon. `grandora_partner_statement` explicitly depends on this addon and consumes `is_customer` / `is_vendor` for its separate minimal financial summaries; no classification fields are duplicated.
 - The Contacts Export All integration lives in `static/src/contact_export.js`; it only affects `res.partner` List/Kanban views and leaves other models on the native export path. `controllers/export.py` inherits the existing `/web/export/xlsx` route and writer, preserving authentication, domain, permission, and native export behavior without a new endpoint.
 
 ## Downstream dependents
 
-None.
+- `grandora_partner_statement`: filters its customer/vendor financial summary exports using the existing flags.
 
 ## Verification
 

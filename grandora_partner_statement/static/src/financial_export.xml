@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="grandora_partner_statement.FinancialExport">
+        <DropdownItem class="'o_contact_financial_export'" onSelected.bind="exportStatement">
+            <i class="fa fa-fw fa-upload me-1" aria-hidden="true"/><t t-esc="label"/>
+        </DropdownItem>
+    </t>
+</templates>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="financial_summary_xlsx" model="ir.actions.report">
+        <field name="name">Contact Financial Statement</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">grandora_partner_statement.financial_summary</field>
+        <field name="report_file">Contact Financial Statement</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_invoice'))]"/>
+    </record>
+</odoo>

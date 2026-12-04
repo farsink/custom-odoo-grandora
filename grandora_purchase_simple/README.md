@@ -23,7 +23,7 @@ A focused Odoo 18 purchase-order workflow for ordinary warehouse staff. It simpl
 - Posted bill quantities (net of posted vendor credits, converted to each purchase line's unit) must cover all positive ordered quantities before payment labels apply. Draft/cancelled/reversed bills cannot make an order Paid; multiple bills are considered. Partial billing takes precedence over payment labels. Payment states come from the linked bills, including when one bill covers several orders; no misleading PO-specific balance is calculated.
 - Users without Accounting invoice access retain the existing order/billing status columns. The new financial status does not use `sudo` or broaden Accounting access.
 - Purchase → Reporting → **Unpaid Vendor Bills** opens posted vendor bills with remaining amounts, grouped by vendor and currency. Amount Due is the existing bill-currency residual; the report does not total unlike currencies or net unmatched advances/credits. Use the existing Overdue filter and open bills for payment details.
-- Vendor statement Print actions are available on that bill list through `grandora_partner_statement`. Per the approved scope, no new purchase-order or Contacts statement shortcut is added.
+- Vendor statement Print actions are available on that bill list through `grandora_partner_statement`. No purchase-order statement shortcut is added. The statement addon separately provides minimal customer/vendor financial summaries from Contacts; these do not change this unpaid-bill workflow.
 
 ## Fields added
 
@@ -44,7 +44,7 @@ The one-click receipt action intentionally rejects serial-tracked products, mult
 
 ## Cross-addon links
 
-- Depends on `grandora_partner_statement` for the vendor-reporting release and the Print statement actions on the unpaid-bill screen. The statement addon remains usable without Purchase.
+- Depends on `grandora_partner_statement` for the vendor-reporting release and the Print statement actions on the unpaid-bill screen. Its minimal Contacts summaries also consume the explicit flags from `grandora_partner_type` (which depends on core Purchase); there is no dependency back to this simplified-purchase addon.
 - Depends on `grandora_inventory_product_features` and reuses its `stock.picking` lot/batch automation. It does not add or duplicate stock, lot, or receipt-batch fields.
 - Inventory's normal unit-field Save corrects native purchase/receipt/bill UoM labels together without changing quantity, unit price, bill balance or financial-status inputs. New operations use the corrected product unit; mixed-unit or locked-document cases are rejected by the owning inventory addon.
 - Indirectly uses the vendored `product_lot_sequence` module through `grandora_inventory_product_features`; that vendored addon is not modified.
