@@ -9,7 +9,7 @@ Adds explicit customer and vendor flags to Contacts in Odoo 18 Community. A part
 - Optional Customer and Vendor columns in the Contacts list, plus search filters.
 - Contacts ▸ Customers and Contacts ▸ Vendors menus, each with a matching domain and defaults for new contacts.
 - One-way synchronization to Odoo's native partner ranks, so ticking a flag includes the partner in Odoo's standard Sales/Purchase customer or vendor flows.
-- Contacts ▸ Export All (list cog menu) exports a complete contact directory with customer/vendor/type data, addresses, communication details, tags, notes, and bank accounts. The same file can be imported back with Odoo's native import to update existing contacts and bank accounts.
+- Contacts ▸ Export All (List and Kanban cog menus) exports a complete contact directory with customer/vendor/type data, addresses, communication details, tags, notes, and bank accounts. The same file can be imported back with Odoo's native import to update existing contacts and bank accounts.
 
 ## Fields
 
@@ -23,7 +23,7 @@ Unticking a flag does not reduce the matching rank: Odoo uses ranks as historica
 
 ## Contacts Export All
 
-The native **cog menu ▸ Export All** action is extended only for `res.partner` list views. It still uses Odoo's native XLSX export engine and permission checks (`base.group_allow_export`); it only replaces the default "currently visible columns" list with the full contact column set.
+The native **cog menu ▸ Export All** action is extended for `res.partner` List views and added to Kanban (card) views. Both use Odoo's native XLSX export engine and permission checks (`base.group_allow_export`) with the same complete contact column set. Other models' menus and exports are unchanged.
 
 - Exports every record matching the current action and search domain, across all pages — not only the current page or selected rows. The native Export All menu is hidden while rows are selected.
 - Contacts ▸ Customers exports partners with `is_customer = True`; Contacts ▸ Vendors exports partners with `is_vendor = True`; the all-Contacts list exports every matching contact, including partners with neither flag.
@@ -50,7 +50,7 @@ Importing a file exported with an older Odoo version, or after renaming the colu
 
 - Depends on Odoo's `contacts`, `sale_management`, `purchase`, and `web` modules.
 - Does not depend on, or expose fields for, another custom addon.
-- The Contacts Export All integration lives in `static/src/contact_export.js`; it only affects `res.partner` list views and leaves other models on the native export path. `controllers/export.py` inherits the existing `/web/export/xlsx` route and writer, preserving authentication, domain, permission, and native export behavior without a new endpoint.
+- The Contacts Export All integration lives in `static/src/contact_export.js`; it only affects `res.partner` List/Kanban views and leaves other models on the native export path. `controllers/export.py` inherits the existing `/web/export/xlsx` route and writer, preserving authentication, domain, permission, and native export behavior without a new endpoint.
 
 ## Downstream dependents
 
@@ -80,4 +80,4 @@ Run the Hoot tests through Odoo's native web suite:
 ./odoo/venv/bin/python ./odoo/odoo-bin -c ./odoo.conf -d odoo18_test_grandora_partner_type --test-tags '/web:WebSuite.test_unit_desktop[@grandora_partner_type/contact_export]' --http-port=8070 --db-filter='^odoo18_test_grandora_partner_type$' --stop-after-init
 ```
 
-These focused Hoot tests check the complete column set and non-partner fallback. Full UI pagination/selection is not automated; the HTTP test verifies unrestricted domain export across five records, and the native Export All menu is hidden while rows are selected.
+The focused List Hoot tests check the complete column set and non-partner fallback. The `contact_kanban_export` Hoot suite mounts actual Kanban views, moves to a later page, clicks the cog menu, and checks full-field export requests for all contacts/customers/vendors, company/archive context, export permissions, disabled exports, and non-partner isolation. Run all addon JS tests with `--test-tags '/web:WebSuite.test_unit_desktop[@grandora_partner_type]'`. The HTTP test verifies unrestricted domain export across five records; native List Export All remains hidden while rows are selected.

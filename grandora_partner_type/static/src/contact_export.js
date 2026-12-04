@@ -1,4 +1,9 @@
+import { download } from "@web/core/network/download";
+import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
+import { exprToBoolean } from "@web/core/utils/strings";
+import { ExportAll, exportAllItem } from "@web/views/list/export_all/export_all";
 import { ListController } from "@web/views/list/list_controller";
 
 /**
@@ -47,6 +52,36 @@ export const CONTACT_EXPORT_FIELDS = [
     { name: "bank_ids/bank_id/id", label: "Banks/Bank/External ID", type: "char" },
     { name: "bank_ids/acc_number", label: "Banks/Account Number", type: "char" },
 ];
+
+class ContactKanbanExport extends ExportAll {
+    async onDirectExportData() {
+        const { domain, context } = this.env.searchModel;
+        return download({
+            url: "/web/export/xlsx",
+            data: {
+                data: JSON.stringify({
+                    model: "res.partner",
+                    fields: [{ name: "id", label: "External ID", type: "char" }, ...CONTACT_EXPORT_FIELDS],
+                    ids: false,
+                    domain,
+                    context,
+                    groupby: [],
+                    import_compat: true,
+                }),
+            },
+        });
+    }
+}
+
+registry.category("cogMenu").add("grandora-contact-kanban-export", {
+    ...exportAllItem,
+    Component: ContactKanbanExport,
+    isDisplayed: async (env) =>
+        env.config.viewType === "kanban" &&
+        env.searchModel.resModel === "res.partner" &&
+        exprToBoolean(env.config.viewArch.getAttribute("export_xlsx"), true) &&
+        (await user.hasGroup("base.group_allow_export")),
+}, { sequence: 10 });
 
 patch(ListController.prototype, {
     async onDirectExportData() {

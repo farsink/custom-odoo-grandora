@@ -1,6 +1,6 @@
 {
     "name": "Contacts: Customer / Vendor Type",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "summary": "Explicit customer and vendor flags for contacts",
     "category": "Contacts",
     "author": "Local Development",
