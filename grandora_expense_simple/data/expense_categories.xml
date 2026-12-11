@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="expense_product_exp001_fuel" model="product.product">
+            <field name="name">Fuel</field>
+            <field name="default_code">EXP001</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp002_travel_taxi" model="product.product">
+            <field name="name">Travel/Taxi</field>
+            <field name="default_code">EXP002</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp003_transportation" model="product.product">
+            <field name="name">Transportation</field>
+            <field name="default_code">EXP003</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp004_delivery" model="product.product">
+            <field name="name">Delivery</field>
+            <field name="default_code">EXP004</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp005_staff_meals" model="product.product">
+            <field name="name">Staff Meals</field>
+            <field name="default_code">EXP005</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp006_maintenance" model="product.product">
+            <field name="name">Maintenance</field>
+            <field name="default_code">EXP006</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp007_cleaning" model="product.product">
+            <field name="name">Cleaning</field>
+            <field name="default_code">EXP007</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp008_utilities" model="product.product">
+            <field name="name">Utilities</field>
+            <field name="default_code">EXP008</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp009_packaging" model="product.product">
+            <field name="name">Packaging</field>
+            <field name="default_code">EXP009</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp010_office" model="product.product">
+            <field name="name">Office</field>
+            <field name="default_code">EXP010</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp011_marketing" model="product.product">
+            <field name="name">Marketing</field>
+            <field name="default_code">EXP011</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="expense_product_exp012_misc" model="product.product">
+            <field name="name">Misc</field>
+            <field name="default_code">EXP012</field>
+            <field name="type">service</field>
+            <field name="can_be_expensed" eval="True"/>
+            <field name="expense_policy">no</field>
+            <field name="standard_price">0.0</field>
+            <field name="list_price">0.0</field>
+            <field name="sale_ok" eval="False"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_unit"/>
+            <field name="uom_po_id" ref="uom.product_uom_unit"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+            <field name="supplier_taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="grandora_expense_action" model="ir.actions.act_window">
+        <field name="name">Expenditure</field>
+        <field name="res_model">hr.expense</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="view_id" ref="hr_expense.hr_expense_view_expenses_analysis_tree"/>
+        <field name="search_view_id" ref="hr_expense.hr_expense_view_search"/>
+    </record>
+
+    <record id="hr_expense.menu_hr_expense_root" model="ir.ui.menu">
+        <field name="name">Expenditure</field>
+    </record>
+    <record id="hr_expense.menu_hr_expense_my_expenses_all" model="ir.ui.menu">
+        <field name="action" ref="grandora_expense_action"/>
+    </record>
+
+    <record id="grandora_hr_expense_form" model="ir.ui.view">
+        <field name="name">hr.expense.form.grandora.expense</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="(//button[@name='action_submit_expenses'])[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_submit_expenses'])[2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="(//header/field[@name='state'])[1]" position="before">
+                <button name="grandora_save_and_submit" string="Save &amp; Submit" type="object"
+                        class="oe_highlight" invisible="state not in ('draft', 'reported')"/>
+                <button name="grandora_approve_and_post" string="Approve &amp; Post" type="object"
+                        class="oe_highlight" invisible="not grandora_can_approve_post"/>
+            </xpath>
+            <xpath expr="//field[@name='product_uom_category_id']" position="after">
+                <field name="grandora_can_approve_post" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='vendor_id']" position="after">
+                <field name="grandora_payment_method_line_id" invisible="payment_mode != 'company_account'"
+                       readonly="sheet_id" options="{'no_open': True, 'no_create': True}"/>
+                <field name="grandora_purchase_order_id" readonly="sheet_id" options="{'no_create': True}"/>
+                <field name="grandora_related_sale_order_id" readonly="sheet_id" options="{'no_create': True}"/>
+                <field name="grandora_related_invoice_id" readonly="sheet_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
