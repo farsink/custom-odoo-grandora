@@ -34,6 +34,52 @@ class HrExpense(models.Model):
         domain="[('move_type', '=', 'out_invoice')]",
     )
     grandora_can_approve_post = fields.Boolean(compute="_compute_grandora_can_approve_post")
+    grandora_display_state = fields.Selection(
+        selection=[
+            ("draft", "Draft"),
+            ("pending_review", "Pending Review"),
+            ("pending_posting", "Pending Posting"),
+            ("posted", "Posted"),
+            ("refused", "Refused"),
+        ],
+        string="Display Status",
+        compute="_compute_grandora_display_state",
+        store=True,
+        readonly=True,
+        help="Business status derived from the native expenditure, report and journal-entry states.",
+    )
+    grandora_posted_date = fields.Date(
+        string="Posted Accounting Date",
+        compute="_compute_grandora_posted_date",
+        store=True,
+        readonly=True,
+        help="Accounting date of the posted journal entry; empty while nothing is posted.",
+    )
+
+    @api.depends("state", "sheet_id.account_move_ids.state")
+    def _compute_grandora_display_state(self):
+        for expense in self:
+            if expense.state == "refused":
+                expense.grandora_display_state = "refused"
+            elif expense.state in ("draft", "reported"):
+                expense.grandora_display_state = "draft"
+            elif expense.state == "submitted":
+                expense.grandora_display_state = "pending_review"
+            elif expense.sheet_id.account_move_ids.filtered(lambda move: move.state == "posted"):
+                expense.grandora_display_state = "posted"
+            else:
+                # Approved report, or approved with draft entries only: never "posted".
+                expense.grandora_display_state = "pending_posting"
+
+    @api.depends("sheet_id.account_move_ids.state", "sheet_id.account_move_ids.date")
+    def _compute_grandora_posted_date(self):
+        for expense in self:
+            expense.grandora_posted_date = min(
+                expense.sheet_id.account_move_ids.filtered(
+                    lambda move: move.state == "posted"
+                ).mapped("date"),
+                default=False,
+            )
 
     @api.depends("state", "sheet_id", "sheet_id.state", "sheet_id.can_approve")
     @api.depends_context("uid")
@@ -51,7 +97,7 @@ class HrExpense(models.Model):
     @api.constrains("grandora_related_invoice_id")
     def _check_grandora_related_invoice(self):
         for expense in self:
-            if expense.grandora_related_invoice_id.move_type != "out_invoice":
+            if expense.grandora_related_invoice_id and expense.grandora_related_invoice_id.move_type != "out_invoice":
                 raise ValidationError(_("Only a customer invoice can be linked to an expenditure."))
 
     @api.constrains("grandora_payment_method_line_id", "company_id")
@@ -103,7 +149,36 @@ class HrExpense(models.Model):
             "total_amount_currency",
             "grandora_payment_method_line_id",
             "grandora_related_invoice_id",
+            "sale_order_id",
         ])
+
+    def _grandora_check_no_reinvoice(self):
+        """The simplified flow never reinvoices a customer."""
+        self.ensure_one()
+        if self.sale_order_id:
+            raise UserError(_(
+                "Expenditure %(expense)s is linked to the customer to reinvoice %(order)s. "
+                "The simplified expenditure flow does not reinvoice customers: an expenditure "
+                "administrator must remove the link on the native expense report first.",
+                expense=self.name,
+                order=self.sale_order_id.display_name,
+            ))
+
+    def _grandora_check_payment_method_alignment(self):
+        """An existing report must not post with a different payment method."""
+        self.ensure_one()
+        if self.payment_mode != "company_account" or not self.grandora_payment_method_line_id:
+            return
+        sheet = self.sheet_id
+        if sheet and sheet.payment_method_line_id != self.grandora_payment_method_line_id:
+            raise UserError(_(
+                "Expenditure %(expense)s uses payment method %(expense_method)s but report "
+                "%(report)s uses %(report_method)s. Align the report payment method before continuing.",
+                expense=self.name,
+                expense_method=self.grandora_payment_method_line_id.display_name,
+                report=sheet.name,
+                report_method=sheet.payment_method_line_id.display_name or _("none"),
+            ))
 
     def _grandora_check_submission(self):
         self.ensure_one()
@@ -112,13 +187,15 @@ class HrExpense(models.Model):
         if not self.product_id.can_be_expensed:
             raise UserError(_("%(product)s is not an expenditure category.", product=self.product_id.display_name))
         if self.company_currency_id.is_zero(self.total_amount):
-            raise UserError(_("Set an amount greater than zero before submitting the expenditure."))
+            raise UserError(_("Set a non-zero amount before submitting the expenditure."))
+        self._grandora_check_no_reinvoice()
         if self.grandora_related_invoice_id.move_type not in (False, "out_invoice"):
             raise ValidationError(_("Only a customer invoice can be linked to an expenditure."))
         if self.payment_mode == "company_account":
             if not self.grandora_payment_method_line_id:
                 raise UserError(_("Select the payment method used by the company to pay this expenditure."))
             self._check_grandora_payment_method_line()
+        self._grandora_check_payment_method_alignment()
 
     def grandora_save_and_submit(self):
         self.check_access("read")
@@ -143,6 +220,7 @@ class HrExpense(models.Model):
             if not sheet:
                 sheet = self.env["hr.expense.sheet"].create(expense._get_default_expense_sheet_values())
             if sheet.state == "draft":
+                expense._grandora_check_payment_method_alignment()
                 sheet.action_submit_sheet()
         return False
 
@@ -169,6 +247,9 @@ class HrExpense(models.Model):
         if not pending:
             return False
         pending.check_access("write")
+        for expense in pending:
+            expense._grandora_check_no_reinvoice()
+            expense._grandora_check_payment_method_alignment()
         for expense in pending:
             sheet = expense.sheet_id
             if sheet.state == "submit":

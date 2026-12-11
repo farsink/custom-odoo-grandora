@@ -8,22 +8,36 @@
         <field name="search_view_id" ref="hr_expense.hr_expense_view_search"/>
     </record>
 
+    <!-- Menus: one Expenditures list for everyone, native administrative
+         report/analysis menus for expense and accounting authority only. -->
     <record id="hr_expense.menu_hr_expense_root" model="ir.ui.menu">
         <field name="name">Expenditure</field>
     </record>
-    <record id="hr_expense.menu_hr_expense_my_expenses_all" model="ir.ui.menu">
+    <record id="hr_expense.menu_hr_expense_my_expenses" model="ir.ui.menu">
+        <field name="name">Expenditures</field>
         <field name="action" ref="grandora_expense_action"/>
+    </record>
+    <record id="hr_expense.menu_hr_expense_my_expenses_all" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="hr_expense.menu_hr_expense_sheet_my_reports" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="hr_expense.menu_hr_expense_configuration" model="ir.ui.menu">
+        <field name="groups_id" eval="[(6, 0, [ref('hr_expense.group_hr_expense_manager')])]"/>
     </record>
 
     <record id="grandora_hr_expense_form" model="ir.ui.view">
         <field name="name">hr.expense.form.grandora.expense</field>
         <field name="model">hr.expense</field>
         <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="priority">31</field>
         <field name="arch" type="xml">
-            <xpath expr="(//button[@name='action_submit_expenses'])[1]" position="attributes">
+            <!-- Native workflow statusbar is replaced by the derived display status. -->
+            <xpath expr="(//header/field[@name='state'])[1]" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
-            <xpath expr="(//button[@name='action_submit_expenses'])[2]" position="attributes">
+            <xpath expr="(//header/field[@name='state'])[2]" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="(//header/field[@name='state'])[1]" position="before">
@@ -32,15 +46,151 @@
                 <button name="grandora_approve_and_post" string="Approve &amp; Post" type="object"
                         class="oe_highlight" invisible="not grandora_can_approve_post"/>
             </xpath>
+            <!-- Report and split controls are troubleshooting tools, not routine entry. -->
+            <xpath expr="(//button[@name='action_view_sheet'])[1]" position="attributes">
+                <attribute name="groups">hr_expense.group_hr_expense_team_approver,account.group_account_invoice</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_view_sheet'])[2]" position="attributes">
+                <attribute name="groups">hr_expense.group_hr_expense_team_approver,account.group_account_invoice</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_split_wizard']" position="attributes">
+                <attribute name="groups">hr_expense.group_hr_expense_team_approver,account.group_account_invoice</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
+                <div class="mb-2">
+                    <field name="grandora_display_state" widget="badge" readonly="1"/>
+                </div>
+            </xpath>
             <xpath expr="//field[@name='product_uom_category_id']" position="after">
                 <field name="grandora_can_approve_post" invisible="1"/>
             </xpath>
-            <xpath expr="//field[@name='vendor_id']" position="after">
+            <xpath expr="//div[@id='payment_mode']" position="after">
                 <field name="grandora_payment_method_line_id" invisible="payment_mode != 'company_account'"
                        readonly="sheet_id" options="{'no_open': True, 'no_create': True}"/>
-                <field name="grandora_purchase_order_id" readonly="sheet_id" options="{'no_create': True}"/>
-                <field name="grandora_related_sale_order_id" readonly="sheet_id" options="{'no_create': True}"/>
-                <field name="grandora_related_invoice_id" readonly="sheet_id" options="{'no_create': True}"/>
+            </xpath>
+
+            <!-- Routine entry keeps only the primary fields. -->
+            <xpath expr="//field[@name='vendor_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='tax_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[field[@name='tax_ids']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='account_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='analytic_distribution']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[field[@name='description']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Customer reinvoicing is not part of the simplified flow. -->
+            <xpath expr="(//field[@name='sale_order_id'])[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="(//field[@name='sale_order_id'])[2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="(//field[@name='sale_order_id'])[3]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//div[field[@name='description']]" position="before">
+                <notebook>
+                    <page string="Additional details" name="grandora_additional_details">
+                        <group>
+                            <group>
+                                <field name="vendor_id" invisible="payment_mode != 'company_account'"/>
+                                <field name="description" placeholder="Notes..." readonly="not is_editable"/>
+                            </group>
+                            <group>
+                                <field name="grandora_purchase_order_id" readonly="sheet_id"
+                                       options="{'no_create': True}"
+                                       groups="purchase.group_purchase_user"/>
+                                <field name="grandora_related_sale_order_id" readonly="sheet_id"
+                                       options="{'no_create': True}"
+                                       groups="sales_team.group_sale_salesman,account.group_account_manager"/>
+                                <field name="grandora_related_invoice_id" readonly="sheet_id"
+                                       options="{'no_create': True}"
+                                       domain="[('move_type', '=', 'out_invoice')]"
+                                       groups="account.group_account_invoice,account.group_account_readonly"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="tax_ids" force_save="1" widget="many2many_tags"
+                                   readonly="not is_editable" options="{'no_create': True}"/>
+                            <field name="tax_amount_currency" readonly="1"/>
+                            <field name="account_id" options="{'no_create': True}"
+                                   domain="[('account_type', 'not in', ('asset_receivable', 'liability_payable', 'asset_cash', 'liability_credit_card')), ('deprecated', '=', False), ('company_ids', 'parent_of', company_id)]"
+                                   groups="account.group_account_readonly" readonly="not is_editable"
+                                   context="{'default_company_id': company_id}"/>
+                            <field name="analytic_distribution" widget="analytic_distribution"
+                                   groups="analytic.group_analytic_accounting"
+                                   options="{'product_field': 'product_id', 'account_field': 'account_id', 'business_domain': 'expense'}"
+                                   readonly="not is_editable"/>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="grandora_hr_expense_list" model="ir.ui.view">
+        <field name="name">hr.expense.list.grandora.expense</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_expenses_analysis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="create_uid" string="Added by" optional="show" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="grandora_display_state" widget="badge" optional="show" readonly="1"
+                       decoration-info="grandora_display_state in ('draft', 'pending_review')"
+                       decoration-warning="grandora_display_state == 'pending_posting'"
+                       decoration-success="grandora_display_state == 'posted'"
+                       decoration-danger="grandora_display_state == 'refused'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="grandora_hr_expense_search" model="ir.ui.view">
+        <field name="name">hr.expense.search.grandora.expense</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='employee_id']" position="after">
+                <field name="product_id" string="Category"/>
+                <field name="create_uid" string="Added by"/>
+            </xpath>
+            <xpath expr="//filter[@name='approved']" position="after">
+                <separator/>
+                <filter string="Paid by Employee" name="grandora_paid_by_employee"
+                        domain="[('payment_mode', '=', 'own_account')]"/>
+                <filter string="Paid by Company" name="grandora_paid_by_company"
+                        domain="[('payment_mode', '=', 'company_account')]"/>
+                <separator/>
+                <filter string="Posted (actual)" name="grandora_posted"
+                        domain="[('grandora_display_state', '=', 'posted')]"
+                        help="Expenditures with a posted accounting entry, dated by the posted accounting date."/>
+                <filter string="Not Posted" name="grandora_not_posted"
+                        domain="[('grandora_display_state', 'in', ('draft', 'pending_review', 'pending_posting'))]"
+                        help="Expenditures without a posted accounting entry."/>
+                <separator/>
+                <filter string="Posted Accounting Date" name="grandora_posted_date_filter"
+                        date="grandora_posted_date"/>
+            </xpath>
+            <xpath expr="//filter[@name='expensesmonth']" position="after">
+                <filter string="Payment" name="grandora_payment_mode" domain="[]"
+                        context="{'group_by': 'payment_mode'}"/>
+                <filter string="Posted Month" name="grandora_posted_month" domain="[]"
+                        context="{'group_by': 'grandora_posted_date:month'}"/>
             </xpath>
         </field>
     </record>
