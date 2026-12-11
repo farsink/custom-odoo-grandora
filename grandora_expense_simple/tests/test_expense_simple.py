@@ -343,6 +343,19 @@ class TestGrandoraExpenseSimple(TransactionCase):
         self.assertGreater(move.date, self.company.hard_lock_date)
         self.assertEqual(move.invoice_date, fields.Date.today())
 
+    def test_native_reset_and_reversal_path_remains_available(self):
+        expense = self._create_expense()
+        sheet = self._submit(expense)
+        self.assertFalse(self._approve_and_post(expense))
+        self.assertEqual(sheet.state, "post")
+        self.assertEqual(sheet.account_move_ids.state, "posted")
+        sheet.with_user(self.approver_user).action_reset_expense_sheets()
+        self.env.invalidate_all()
+        sheet = self.env["hr.expense.sheet"].browse(sheet.id)
+        self.assertEqual(sheet.state, "draft")
+        self.assertFalse(sheet.account_move_ids)
+        self.assertEqual(expense.state, "reported")
+
     def test_views_render_for_employee_and_accounting_roles(self):
         employee_form = self.env["hr.expense"].with_user(self.employee_user).get_view(view_type="form")["arch"]
         self.assertIn("grandora_save_and_submit", employee_form)
