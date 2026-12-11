@@ -127,7 +127,8 @@ Simplified-form rules:
 
 - The native status bar is hidden; `grandora_display_state` is displayed
   instead.
-- `Create Report` is hidden (`Save & Submit` replaces it).
+- Both native `Create Report` buttons (with/without a receipt) are hidden;
+  `Save & Submit` replaces them. The per-role merged-view test checks both.
 - `View Report` and `Split Expense` are troubleshooting controls restricted to
   expense approvers and accounting invoice users; they are not part of the
   ordinary employee flow.

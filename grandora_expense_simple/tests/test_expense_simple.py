@@ -557,6 +557,9 @@ class TestGrandoraExpenseSimple(TransactionCase):
         self.assertTrue(employee_form.xpath("//field[@name='product_id']"))
         self.assertTrue(employee_form.xpath("//field[@name='grandora_display_state']"))
         self.assertTrue(employee_form.xpath("//button[@name='grandora_save_and_submit']"))
+        report_buttons = employee_form.xpath("//button[@name='action_submit_expenses']")
+        self.assertTrue(report_buttons)
+        self.assertTrue(all(node.get("invisible") == "1" for node in report_buttons))
         self.assertTrue(employee_form.xpath("//page[@name='grandora_additional_details']"))
         # Native statusbar replaced by the derived display status.
         statusbar_fields = employee_form.xpath("//header/field[@name='state']")

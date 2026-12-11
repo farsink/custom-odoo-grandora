@@ -33,6 +33,12 @@
         <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
         <field name="priority">31</field>
         <field name="arch" type="xml">
+            <xpath expr="(//button[@name='action_submit_expenses'])[1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_submit_expenses'])[2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
             <!-- Native workflow statusbar is replaced by the derived display status. -->
             <xpath expr="(//header/field[@name='state'])[1]" position="attributes">
                 <attribute name="invisible">1</attribute>
