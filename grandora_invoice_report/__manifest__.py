@@ -1,6 +1,6 @@
 {
     "name": "Grandora Invoice Report",
-    "version": "18.0.1.0.3",
+    "version": "18.0.1.0.9",
     "summary": "Grandora commercial invoice layout and sales invoice metadata.",
     "category": "Accounting/Accounting",
     "author": "Local Development",
@@ -8,8 +8,8 @@
     "depends": ["account", "sale_management", "stock", "web"],
     "data": [
         "views/sale_order_views.xml",
-        "views/account_move_views.xml",
         "report/invoice_report.xml",
+        "views/account_move_views.xml",
         "report/grandora_sales_invoice.xml",
     ],
     "application": False,

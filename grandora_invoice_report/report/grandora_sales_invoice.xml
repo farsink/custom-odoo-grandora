@@ -5,6 +5,7 @@
             <t t-set="o" t-value="o.with_context(lang=lang)"/>
             <t t-set="delivery_partner" t-value="o._grandora_delivery_partner()"/>
             <t t-set="report_lines" t-value="o._grandora_report_lines()"/>
+            <div class="article grandora-invoice-page" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
             <style>
                 .grandora-invoice-page, .grandora-invoice-page * { box-sizing: border-box; }
                 .grandora-invoice-page {
@@ -100,7 +101,39 @@
                 .grandora-delivered-box { height: 48px; }
                 @page { size: A4; margin: 0; }
             </style>
-            <div class="article grandora-invoice-page" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
+            <style t-if="report_type == 'pdf'">
+                /* wkhtmltopdf uses the legacy WebKit box model, not Grid or Flexbox. */
+                html, body { margin: 0 !important; padding: 0 !important; }
+                .grandora-invoice-page { width: 100%; min-height: 0; height: auto; }
+                .grandora-flex, .grandora-brand-block, .grandora-meta-title,
+                .grandora-meta-row, .grandora-bottom, .grandora-sign-line,
+                .grandora-words, .grandora-words-left, .grandora-words-total { display: -webkit-box; }
+                .grandora-between, .grandora-words-total { -webkit-box-pack: justify; }
+                .grandora-header, .grandora-brand-block, .grandora-remarks { -webkit-box-align: center; }
+                .grandora-wordmark, .grandora-words-left, .grandora-remarks .text,
+                .grandora-sign-line .line { -webkit-box-flex: 1; }
+                .grandora-lettermark { margin-right: 8px; }
+                .grandora-meta-title { display: block; }
+                .grandora-meta-cell { width: 54.545%; }
+                .grandora-meta-cell + .grandora-meta-cell { width: 45.455%; }
+                .grandora-meta-kv { display: block; overflow: hidden; }
+                .grandora-meta-kv > div { float: left; width: calc(100% - 138px); margin-bottom: 4px; }
+                .grandora-meta-kv > div:nth-child(3n+1) { clear: left; width: 128px; }
+                .grandora-meta-kv > div:nth-child(3n+2) { width: 10px; }
+                .grandora-lines-wrap { display: block; min-height: 520px; }
+                .grandora-lines { height: 520px; }
+                <t t-if="grandora_save_invoice">
+                    .grandora-meta-cell { min-height: 156px; }
+                    .grandora-lines { height: 570px; }
+                    .grandora-words { padding-right: 6px; }
+                    .grandora-words-total { display: block; text-align: right; white-space: nowrap; font-size: 16px; }
+                    .grandora-words-total > span + span { margin-left: 6px; }
+                </t>
+                .grandora-lines tr, .grandora-footer { page-break-inside: avoid; }
+                .grandora-words-total { width: 240px; }
+                .grandora-bottom-panel { width: 37.5%; }
+                .grandora-bottom-panel:last-child { width: 25%; }
+            </style>
                 <header class="grandora-flex grandora-between grandora-header">
                     <div class="grandora-brand-block grandora-maroon">
                         <img src="/grandora_invoice_report/static/src/img/grandora_letter_mark.png" alt="Grandora lettermark" class="grandora-lettermark"/>
@@ -146,7 +179,7 @@
                                 <div>INVOICE NO</div><div>:</div><div t-esc="o.name if o.name and o.name != '/' else 'Draft'"/>
                                 <div>DATE</div><div>:</div><div t-esc="o.invoice_date and o.invoice_date.strftime('%d/%m/%Y') or ''"/>
                                 <div>CURRENCY</div><div>:</div><div t-esc="o.currency_id.name or ''"/>
-                                <div>P.O. NUMBER</div><div>:</div><div t-esc="o.ref or '-'"/>
+                                <div t-esc="'DELIVERY NOTE NO.' if o.move_type == 'out_invoice' else 'P.O. NUMBER'"/><div>:</div><div t-esc="(o.delivery_note_no or '') if o.move_type == 'out_invoice' else (o.ref or '-')"/>
                             </div>
                         </div>
                     </div>
@@ -275,6 +308,12 @@
         </xpath>
     </template>
 
+
+    <template id="report_invoice_save">
+        <t t-call="account.report_invoice">
+            <t t-set="grandora_save_invoice" t-value="True"/>
+        </t>
+    </template>
 
     <template id="report_invoice_browser_print">
         <t t-call="web.html_container">
@@ -427,7 +466,8 @@
                         <div>INVOICE NO : <span t-esc="o.name if o.name and o.name != '/' else 'Draft'"/></div>
                         <div>DATE : <span t-esc="o.invoice_date and o.invoice_date.strftime('%d/%m/%Y') or ''"/></div>
                         <div>CURRENCY : <span t-esc="o.currency_id.name or ''"/></div>
-                        <div>P.O. NUMBER : <span t-esc="o.ref or ''"/></div>
+                        <div t-if="o.move_type == 'out_invoice'">DELIVERY NOTE NO. : <span t-esc="o.delivery_note_no or ''"/></div>
+                        <div t-else="">P.O. NUMBER : <span t-esc="o.ref or ''"/></div>
                     </div>
                     <div class="grandora-inkjet-value grandora-inkjet-address" style="left:var(--delivery-to-left); top:var(--delivery-to-top);">
                         <div>DELIVERY TO:</div>

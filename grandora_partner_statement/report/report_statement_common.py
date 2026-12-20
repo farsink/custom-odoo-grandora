@@ -73,6 +73,62 @@ class ActivityStatementPaymentDescription(models.AbstractModel):
             )
         )
 
+    def _get_report_values(self, docids, data=None):
+        values = super()._get_report_values(docids, data)
+        if (
+            self._name not in (
+                "report.partner_statement.activity_statement",
+                "report.partner_statement.activity_statement_browser",
+            )
+            or values.get("account_type") != "asset_receivable"
+            or (data or {}).get("report_type") not in (None, "html", "pdf")
+            or self.env.context.get("grandora_skip_delivery_note")
+        ):
+            return values
+        lines = [
+            line
+            for partner_data in values.get("data", {}).values()
+            for currency_data in partner_data.get("currencies", {}).values()
+            for line in currency_data.get("lines", [])
+        ]
+        line_ids = sorted({
+            line_id
+            for line in lines
+            for line_id in (line.get("ids") or [line.get("id")])
+            if line_id
+        })
+        if not line_ids:
+            return values
+        move_lines = self.env["account.move.line"].browse(line_ids)
+        move_by_line = {move_line.id: move_line.move_id for move_line in move_lines}
+        moves = {move.id: move for move in move_by_line.values()}
+        delivery_notes = {
+            move_id: move.delivery_note_no.strip()
+            for move_id, move in moves.items()
+            if move.move_type == "out_invoice" and move.delivery_note_no
+        }
+        for line in lines:
+            note = next(
+                (
+                    delivery_notes[move_by_line[line_id].id]
+                    for line_id in (line.get("ids") or [line.get("id")])
+                    if line_id in move_by_line
+                    and move_by_line[line_id].id in delivery_notes
+                    and delivery_notes[move_by_line[line_id].id]
+                ),
+                "",
+            )
+            if not note:
+                continue
+            current = line.get("name") if line.get("name") != "/" else line.get("ref")
+            current = (current or "").strip()
+            note_text = "Delivery Note No. : %s" % note
+            if not current or current == (line.get("move_id") or "").strip():
+                line["name"] = note_text
+            else:
+                line["name"] = "%s — %s" % (current, note_text)
+        return values
+
 
 class OutstandingStatementPaymentDescription(models.AbstractModel):
     _inherit = "report.partner_statement.outstanding_statement"

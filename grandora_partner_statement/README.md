@@ -7,6 +7,7 @@ Grandora contact-statement workflow and ledger-style output for the vendored `pa
 - Opens a date-selection wizard from the Activity Statement and Outstanding Statement buttons on a contact.
 - Uses a current-month activity period and today's outstanding “as at” date by default.
 - Presents statements as Date, Invoice no., Description, Debit, Credit, and Balance.
+- Customer Activity Statement browser and PDF show `Delivery Note No. : <value>` in Description when set. It replaces a duplicate invoice number or is appended to meaningful text; payments, balances, outstanding, Excel, and vendor reports are unchanged.
 - Uses the existing branded browser-print template for the wizard’s View action.
 - Names saved PDFs and browser Save-as-PDF files `<Customer> - <Activity|Outstanding> Statement - <YYYY-MM-DD>`.
 
@@ -68,6 +69,7 @@ Each Excel file has exactly four columns: **Contact**, **Net invoiced / Net bill
 ## Cross-addon links
 
 - Depends on `partner_statement` and extends its contact actions, report data, QWeb templates, and XLSX report models.
+- Depends explicitly on `grandora_invoice_report` for `account.move.delivery_note_no`; reads it from the existing statement lines under the caller’s access rules.
 - Depends explicitly on `grandora_partner_type` and consumes its existing `res.partner.is_customer` / `is_vendor` flags to filter the financial summaries. It does not add a parallel partner classification. The full contact-directory export remains owned by that source addon.
 - Uses existing `report_xlsx`, `web`, and Accounting models for the financial summaries; no duplicated stored balances.
 - Does not alter the vendored addon.

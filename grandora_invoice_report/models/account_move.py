@@ -12,6 +12,7 @@ class AccountMove(models.Model):
 
     division_name = fields.Char(string="Division Name", copy=False)
     delivery_time = fields.Char(string="Delivery Time", copy=False)
+    delivery_note_no = fields.Char(string="Delivery Note No.", copy=False)
     sale_order_number = fields.Char(string="SO Number", copy=False)
     grandora_remarks = fields.Text(string="Grandora Invoice Remarks", copy=False)
 

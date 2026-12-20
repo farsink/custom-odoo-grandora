@@ -1,11 +1,11 @@
 {
     "name": "Grandora Partner Statement",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.3.0",
     "summary": "Customer statements and Vendor Bills payable statements with PDF preview",
     "category": "Accounting/Accounting",
     "author": "Local Development",
     "license": "LGPL-3",
-    "depends": ["partner_statement", "grandora_partner_type", "account", "report_xlsx", "web"],
+    "depends": ["partner_statement", "grandora_partner_type", "grandora_invoice_report", "account", "report_xlsx", "web"],
     "data": [
         "security/ir.model.access.csv",
         "security/vendor_statement_security.xml",

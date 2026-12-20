@@ -79,6 +79,10 @@ class LedgerStatementXlsx(models.AbstractModel):
 class ActivityStatementXlsx(models.AbstractModel):
     _inherit = "report.p_s.report_activity_statement_xlsx"
 
+    def generate_xlsx_report(self, workbook, data, objects):
+        self = self.with_context(grandora_skip_delivery_note=True)
+        return super().generate_xlsx_report(workbook, data, objects)
+
     def _get_currency_header_row_data(self, partner, currency, data):
         return self._get_ledger_header_row_data()
 
